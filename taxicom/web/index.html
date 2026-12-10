@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaxiCom — второй пилот для Bolt, Uber и FREENOW</title>
+  <meta name="description" content="TaxiCom за секунду оценивает заказ: злотые за километр поездки, время в минутах и пять звёзд. Ответ — кнопкой на руле. Светлая и тёмная тема, русский, польский и английский.">
+  <meta name="theme-color" content="#0B0E14">
+  <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://taxicom.app/">
+  <meta property="og:title" content="TaxiCom — берите заказы, которые окупаются">
+  <meta property="og:description" content="Оценка заказа за секунду, кнопки на руле и отчёт за смену. Неофициальный помощник водителя Bolt, Uber и FREENOW.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://taxicom.app/">
+  <meta property="og:locale" content="ru_RU">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var mode = localStorage.getItem("taxicom-theme") || "system";
+      var dark = mode === "dark" || (mode !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      document.documentElement.dataset.themeMode = mode;
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #0B0E14;
+      --bg-mid: #121722;
+      --surface: #161B26;
+      --variant: #232A38;
+      --ink: #F1F3F4;
+      --muted: #C9CDD6;
+      --line: #5A6475;
+      --teal: #2ED9EF;
+      --teal-deep: #007C8A;
+      --on-teal: #002F35;
+      --amber: #FFC107;
+      --amber-text: #FFC107;
+      --on-amber: #1A1200;
+      --money: #FFC107;
+      --bad: #FF5252;
+      --on-bad: #1A0505;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      --glow: rgba(46, 217, 239, 0.16);
+      color-scheme: dark;
+    }
+    html[data-theme="light"] {
+      --bg: #F4F6F8;
+      --bg-mid: #EEF2F5;
+      --surface: #FFFFFF;
+      --variant: #E6E9EE;
+      --ink: #121417;
+      --muted: #3A3F4A;
+      --line: #8A919C;
+      --teal: #007C8A;
+      --on-teal: #FFFFFF;
+      --amber: #FFC107;
+      --amber-text: #8A6200;
+      --on-amber: #1A1200;
+      --money: #B8860B;
+      --bad: #C62828;
+      --on-bad: #FFFFFF;
+      --shadow: 0 18px 40px rgba(18, 20, 23, 0.08);
+      --glow: rgba(0, 124, 138, 0.12);
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(900px 420px at 100% -10%, var(--glow), transparent 60%),
+        radial-gradient(520px 280px at 88% 18%, rgba(255, 193, 7, 0.14), transparent 70%),
+        radial-gradient(700px 380px at -10% 20%, var(--glow), transparent 55%),
+        var(--bg);
+      color: var(--ink);
+      font-family: "Source Sans 3", "Segoe UI", sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+    img { max-width: 100%; }
+    a { color: var(--teal); }
+    :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .skip {
+      position: absolute; left: 12px; top: -40px; background: var(--teal); color: var(--on-teal);
+      padding: 8px 12px; border-radius: 8px; z-index: 20;
+    }
+    .skip:focus { top: 12px; }
+
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+    }
+    .bar { display: flex; align-items: center; gap: 18px; min-height: 72px; }
+    .brand { display: flex; align-items: center; color: inherit; text-decoration: none; }
+    .lockup { height: 34px; width: auto; display: block; }
+    html[data-theme="dark"] .for-light, html[data-theme="light"] .for-dark { display: none; }
+    nav { display: flex; gap: 18px; margin-left: 12px; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 600; }
+    nav a:hover { color: var(--ink); }
+    .tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .seg { display: flex; background: var(--variant); border-radius: 999px; padding: 3px; }
+    .seg button, .icon-btn {
+      border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 700;
+      min-height: 36px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+    }
+    .seg button[aria-pressed="true"] { background: var(--teal); color: var(--on-teal); }
+    .icon-btn { width: 40px; padding: 0; display: grid; place-items: center; }
+    .icon-btn svg { width: 20px; height: 20px; }
+    html[data-theme="dark"] .icon-btn .moon, html[data-theme="light"] .icon-btn .sun { display: none; }
+
+    .hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; padding: 72px 0 36px; }
+    .kicker { margin: 0 0 12px; color: var(--teal); font-family: Barlow, sans-serif; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; font-size: 13px; }
+    h1 { margin: 0; font-family: Barlow, sans-serif; font-weight: 700; font-size: clamp(40px, 5vw, 64px); line-height: 0.98; letter-spacing: -0.03em; }
+    .lead { font-size: 20px; color: var(--muted); max-width: 38rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 14px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 22px;
+      border-radius: 14px; text-decoration: none; font-weight: 700; border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--teal); color: var(--on-teal); }
+    .btn-amber { background: var(--amber); color: var(--on-amber); }
+    .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+    .money { color: var(--money); }
+    .fine { color: var(--muted); font-size: 14px; }
+
+    .phone { background: transparent; padding: 0; }
+    .screen { background: transparent; padding: 0; color: var(--ink); }
+    .card {
+      background: var(--surface); border-radius: 20px; padding: 16px;
+      border: 1px solid color-mix(in srgb, var(--amber) 42%, var(--line));
+      box-shadow: 0 16px 40px rgba(11, 14, 20, 0.12);
+    }
+    .card-top, .metrics, .actions { display: flex; gap: 8px; align-items: center; }
+    .card-top h2 { margin: 0; font-size: 16px; font-weight: 600; flex: 1; }
+    .price { margin: 10px 0 0; font-family: Barlow, sans-serif; font-size: 32px; font-weight: 700; letter-spacing: -0.03em; color: var(--money); }
+    .sub { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+    .mood {
+      display: flex; align-items: center; gap: 12px; margin: 0 0 8px;
+      background: color-mix(in srgb, var(--bad) 18%, var(--surface));
+      border-radius: 12px; padding: 6px 14px; color: var(--bad);
+    }
+    .mood svg { width: 128px; height: 80px; flex: none; }
+    .mood .logo-amber { fill: #FFB800; }
+    html[data-theme="light"] .mood .logo-amber { fill: #E08E00; }
+    .mood b { font-family: Barlow, sans-serif; font-size: 28px; letter-spacing: -0.03em; }
+    .plate { flex: 1; background: var(--variant); border-radius: 12px; padding: 8px 10px; min-height: 64px; }
+    .plate b { display: block; margin-top: 4px; font-size: 16px; }
+    .plate span, .addr span { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .rider { margin-top: 8px; background: var(--variant); border-radius: 12px; padding: 12px; }
+    .rider strong { display: block; margin-bottom: 2px; }
+    .addr { margin: 0; font-size: 14px; }
+    .actions { margin-top: 14px; }
+    .go, .no {
+      flex: 1; min-height: 48px; border-radius: 14px; font-weight: 700; font-family: inherit;
+    }
+    .go { background: var(--teal); color: var(--on-teal); border: 0; }
+    .no { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+
+    .rail { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 12px; padding-bottom: 64px; }
+    .rail article, .block, .step, details {
+      background: var(--surface); border-radius: 20px; padding: 18px 18px 16px;
+    }
+    .rail p, .step p, details p { margin: 6px 0 0; color: var(--muted); }
+    .rail strong, .step strong { font-family: Barlow, sans-serif; font-size: 28px; letter-spacing: -0.03em; }
+
+    section { padding: 28px 0 64px; }
+    h2 { margin: 0 0 8px; font-family: Barlow, sans-serif; font-size: clamp(32px, 4vw, 44px); line-height: 1.05; letter-spacing: -0.03em; }
+    .section-lead { margin-top: 0; color: var(--muted); max-width: 40rem; }
+
+    .split { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 28px; align-items: start; }
+    .feature-list { display: grid; gap: 10px; }
+    .feature-list article { display: grid; grid-template-columns: 92px 1fr; gap: 14px; background: var(--surface); border-radius: 16px; padding: 14px 16px; }
+    .tag { color: var(--teal); font-family: Barlow, sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .feature-list h3, .step h3 { margin: 0; font-size: 18px; }
+    .feature-list p, .plain p { margin: 4px 0 0; color: var(--muted); }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; }
+    .num { color: var(--teal); font-family: Barlow, sans-serif; font-weight: 700; }
+
+    .wheel { display: flex; gap: 12px; margin-top: 18px; }
+    .key { flex: 1; background: var(--variant); border-radius: 16px; padding: 16px; text-align: center; }
+    .key b { display: block; font-size: 28px; color: var(--teal); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    .swatch { height: 72px; border-radius: 16px; display: flex; align-items: flex-end; padding: 10px 12px; font-weight: 700; }
+    .night { background: #0B0E14; color: #F1F3F4; border: 1px solid #232A38; }
+    .day { background: #F4F6F8; color: #121417; border: 1px solid #D0D4DB; }
+
+    .faq { display: grid; gap: 8px; }
+    details { padding: 0; }
+    summary { cursor: pointer; padding: 16px 18px; font-weight: 700; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    details p { padding: 0 18px 16px; }
+    details[open] { outline: 1px solid color-mix(in srgb, var(--teal) 50%, transparent); }
+
+    .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+    .plan { background: var(--surface); border-radius: 20px; padding: 22px; border: 1px solid transparent; }
+    .plan h3 { margin: 0; font-family: Barlow, sans-serif; font-size: 28px; letter-spacing: -0.03em; }
+    .plan ul { margin: 16px 0 20px; padding: 0; list-style: none; }
+    .plan li { position: relative; padding: 6px 0 6px 18px; color: var(--muted); }
+    .plan li::before { content: ""; position: absolute; left: 0; top: 14px; width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+    .plan-paid { border-color: color-mix(in srgb, var(--amber) 70%, transparent); background: color-mix(in srgb, var(--amber) 10%, var(--surface)); }
+    #paywall > .wrap > .kicker, .plan-paid .kicker { color: var(--amber-text); }
+    .plan-paid li::before { background: var(--amber); }
+    .download { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; align-items: center; background: var(--surface); border-radius: 28px; padding: 28px; }
+    .foot-brand { display: flex; align-items: center; gap: 8px; }
+    .foot-mark { height: 22px; width: auto; }
+    footer { padding: 12px 0 40px; color: var(--muted); font-size: 14px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 860px) {
+      nav { display: none; }
+      .hero, .rail, .split, .steps, .two, .plans, .download { grid-template-columns: 1fr; }
+      .wheel { flex-direction: column; }
+      .hero { padding-top: 36px; }
+      .feature-list article { grid-template-columns: 1fr; gap: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type":"Question","name":"Как начать смену?","acceptedAnswer":{"@type":"Answer","text":"Откройте Кокпит и нажмите «Начать смену». Пока смена не идёт, заказы не оцениваются."}},
+      {"@type":"Question","name":"Почему язык или тема не совпадают с телефоном?","acceptedAnswer":{"@type":"Answer","text":"Пока в Настройках → Вид не выбран свой вариант, TaxiCom берёт язык и тему телефона. Свой выбор хранится и не закрывает приложение."}},
+      {"@type":"Question","name":"Как включить кнопки на руле?","acceptedAnswer":{"@type":"Answer","text":"Настройки → Смена → Кнопки на руле. Следующий трек — принять, предыдущий — отклонить, воспроизведение — повторить озвучку. Во время поездки предыдущий тихо игнорирует заказ."}}
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">К содержанию</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#main" aria-label="TaxiCom">
+        <img class="lockup for-dark" src="brand/lockup-dark.svg" alt="">
+        <img class="lockup for-light" src="brand/lockup-light.svg" alt="">
+      </a>
+      <nav aria-label="Разделы">
+        <a href="#features" data-i18n="nav.features">Функции</a>
+        <a href="#shift" data-i18n="nav.shift">Смена</a>
+        <a href="#setup" data-i18n="nav.setup">Настройка</a>
+        <a href="#paywall" data-i18n="nav.pay">Paywall</a>
+        <a href="#faq" data-i18n="nav.faq">Вопросы</a>
+      </nav>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Language">
+          <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+          <button type="button" data-lang="pl">PL</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <button class="icon-btn" id="theme" type="button" aria-pressed="false" data-i18n-aria="theme.label" aria-label="Тема">
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path fill="currentColor" d="M12 2h1v3h-1zm0 17h1v3h-1zM2 12h3v1H2zm17 0h3v1h-3zM4.2 4.9l.7-.7 2.1 2.1-.7.7zM17 16.9l.7-.7 2.1 2.1-.7.7zM4.9 19.8l-.7-.7 2.1-2.1.7.7zM16.9 7l-.7-.7 2.1-2.1.7.7z"/></svg>
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.5 3.2a8.5 8.5 0 1 0 6.3 14.2A8.8 8.8 0 0 1 14.5 3.2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap hero">
+      <div>
+        <p class="kicker" data-i18n="hero.kicker">Для водителя Bolt, Uber и FREENOW</p>
+        <h1 data-i18n="hero.title">Берите заказы, которые окупаются.</h1>
+        <p class="lead" data-i18n="hero.lead">TaxiCom за секунду считает поездку: злотые за километр, время в минутах и оценку из пяти звёзд. Слабый заказ виден до того, как вы уберёте руку с руля.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#download" data-i18n="cta.download">Скачать TaxiCom</a>
+          <a class="btn btn-ghost" href="#setup" data-i18n="cta.setup">Как настроить</a>
+        </div>
+        <p class="fine" data-i18n="hero.note">Неофициальный помощник. TaxiCom не связан с Bolt, Uber и FREENOW и не использует их знаки как свои.</p>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="screen">
+          <div class="card">
+            <div class="card-top">
+              <h2 data-i18n="card.title">Новый заказ Bolt</h2>
+            </div>
+            <p class="price money">16,70 zł</p>
+            <p class="sub" data-i18n="card.net">Ожидаемый доход на руки</p>
+            <div class="mood">
+              <svg viewBox="4 8 88 55" aria-hidden="true">
+                <g fill="currentColor">
+                  <polygon points="8.00,52.00 8.12,48.90 8.48,45.82 9.08,42.78 9.91,39.79 10.97,36.87 12.25,34.05 23.87,39.88 23.01,41.79 22.29,43.76 21.73,45.77 21.32,47.83 21.08,49.91 21.00,52.00"/>
+                  <polygon points="13.59,31.60 15.28,28.99 17.16,26.53 19.23,24.21 21.47,22.07 23.87,20.10 26.41,18.33 33.43,29.27 31.71,30.47 30.09,31.80 28.58,33.24 27.18,34.81 25.91,36.47 24.78,38.23"/>
+                  <polygon points="28.81,16.90 31.59,15.52 34.47,14.36 37.42,13.42 40.44,12.72 43.51,12.25 46.60,12.02 47.06,25.02 44.97,25.17 42.90,25.49 40.86,25.96 38.86,26.59 36.92,27.38 35.05,28.31"/>
+                  <polygon points="49.40,12.02 52.49,12.25 55.56,12.72 58.58,13.42 61.53,14.36 64.41,15.52 67.19,16.90 60.95,28.31 59.08,27.38 57.14,26.59 55.14,25.96 53.10,25.49 51.03,25.17 48.94,25.02"/>
+                  <polygon points="69.59,18.33 72.13,20.10 74.53,22.07 76.77,24.21 78.84,26.53 80.72,28.99 82.41,31.60 71.22,38.23 70.09,36.47 68.82,34.81 67.42,33.24 65.91,31.80 64.29,30.47 62.57,29.27"/>
+                  <polygon points="83.75,34.05 85.03,36.87 86.09,39.79 86.92,42.78 87.52,45.82 87.88,48.90 88.00,52.00 75.00,52.00 74.92,49.91 74.68,47.83 74.27,45.77 73.71,43.76 72.99,41.79 72.13,39.88"/>
+                </g>
+                <polygon class="logo-amber" points="69.85,25.95 53.67,50.23 48.76,46.11" transform="rotate(-100 48 52)"/>
+                <circle class="logo-amber" cx="48" cy="52" r="8.2"/>
+                <circle cx="45.4" cy="51.4" r="1.1" fill="#1A1200"/>
+                <circle cx="50.6" cy="51.4" r="1.1" fill="#1A1200"/>
+                <path d="M45.2 54.2 Q48 51.6 50.8 54.2" fill="none" stroke="#1A1200" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+              <b data-i18n="card.skip">Не брать</b>
+            </div>
+            <div class="metrics">
+              <div class="plate"><span data-i18n="card.perkm">Доход/км</span><b>2,74 zł</b></div>
+              <div class="plate"><span data-i18n="card.time">Доход/ч</span><b>18,20 zł</b></div>
+            </div>
+            <div class="rider">
+              <strong>Malwina · 5,0</strong>
+              <p class="addr"><span data-i18n="card.pickup">45,7 km до подачи</span><br>Castorama, Grunwaldzka 5, Rumia</p>
+              <p class="addr"><span data-i18n="card.trip">6,1 km поездка</span><br>Nowodworskiego 48A, Gdynia 81-025</p>
+            </div>
+            <div class="actions">
+              <button class="go" type="button" tabindex="-1">⏭ <span data-i18n="card.accept">Принять</span></button>
+              <button class="no" type="button" tabindex="-1">⏮ <span data-i18n="card.decline">Отклонить</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap rail">
+      <article>
+        <p data-i18n="rail.why">Почему этот пример — не брать</p>
+        <strong class="money">16,70 zł</strong>
+        <p data-i18n="rail.whybody">Поездка 6,1 км даёт 2,74 zł/км, но подача 45,7 км и 45 минут съедает смену. Весёлый кокпит — только у заказа, который стоит брать.</p>
+      </article>
+      <article><p data-i18n="rail.km">Доход за км поездки</p><strong class="money">2,74 zł</strong></article>
+      <article><p data-i18n="rail.min">Доход в час</p><strong>18,20 zł</strong></article>
+      <article><p data-i18n="rail.stars">Рекомендация</p><strong data-i18n="card.skip">Не брать</strong></article>
+    </div>
+
+    <section id="features">
+      <div class="wrap split">
+        <div>
+          <p class="kicker" data-i18n="feat.kicker">Что умеет</p>
+          <h2 data-i18n="feat.title">Один кокпит на всю смену.</h2>
+          <p class="section-lead" data-i18n="feat.lead">Оценка, голос, руль, отчёты и несколько телефонов. Светлая и тёмная тема совпадают с остальными экранами.</p>
+        </div>
+        <div class="feature-list">
+          <article><div class="tag">01</div><div><h3 data-i18n="f1.t">Оценка заказа</h3><p data-i18n="f1.d">Доход за километр самой поездки, время только в минутах, пять жёлтых звёзд. 4–5 — бирюзовая плашка, 3 — янтарная, 1–2 — красная.</p></div></article>
+          <article><div class="tag">02</div><div><h3 data-i18n="f2.t">Вердикт без лишнего текста</h3><p data-i18n="f2.d">Брать, можно или не брать. Имя и рейтинг пассажира остаются как на карточке Bolt, Uber или FREENOW.</p></div></article>
+          <article><div class="tag">03</div><div><h3 data-i18n="f3.t">Руль и голос</h3><p data-i18n="f3.d">Следующий трек — принять, предыдущий — отклонить, воспроизведение повторяет озвучку. Длинное нажатие отменяет автоприём.</p></div></article>
+          <article><div class="tag">04</div><div><h3 data-i18n="f4.t">Процент принятия</h3><p data-i18n="f4.d">Во время поездки слабый заказ тихо игнорируется. Если показатель падает, помощник становится менее придирчивым.</p></div></article>
+          <article><div class="tag">05</div><div><h3 data-i18n="f5.t">Отчёты смены</h3><p data-i18n="f5.d">Доход, прибыль после себестоимости, злотые в час и за километр, разбивка по платформам. Почта и Telegram — после входа.</p></div></article>
+          <article><div class="tag">06</div><div><h3 data-i18n="f6.t">Несколько устройств</h3><p data-i18n="f6.d">Телефон читает заказы, планшет или второй телефон показывает кокпит. Без аккаунта оценка работает на одном устройстве.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="shift">
+      <div class="wrap">
+        <p class="kicker" data-i18n="how.kicker">Смена</p>
+        <h2 data-i18n="how.title">Три действия, дальше руль.</h2>
+        <div class="steps">
+          <article class="step"><span class="num">1</span><h3 data-i18n="s1.t">Начать смену</h3><p data-i18n="s1.d">Кнопка внизу кокпита. Пока она не нажата, карточки не оцениваются.</p></article>
+          <article class="step"><span class="num">2</span><h3 data-i18n="s2.t">Смотреть плашки</h3><p data-i18n="s2.d">Цена, доход на руки, километр поездки, минуты, звёзды, адреса подачи и поездки.</p></article>
+          <article class="step"><span class="num">3</span><h3 data-i18n="s3.t">Ответить с руля</h3><p data-i18n="s3.d">Те же значки стоят на кнопках «Принять» и «Отклонить», чтобы не вспоминать, какая клавиша что делает.</p></article>
+        </div>
+        <div class="wheel" aria-label="Кнопки руля">
+          <div class="key"><b>⏮</b><span data-i18n="w.decline">Отклонить</span></div>
+          <div class="key"><b>⏯</b><span data-i18n="w.repeat">Повтор озвучки</span></div>
+          <div class="key"><b>⏭</b><span data-i18n="w.accept">Принять</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap split">
+        <div>
+          <p class="kicker" data-i18n="look.kicker">Вид</p>
+          <h2 data-i18n="look.title">Тема и язык как у телефона.</h2>
+          <p class="section-lead" data-i18n="look.lead">Ночной кокпит — тёмный фон и светлый текст. Днём — белые карточки и тёмный текст. Свой выбор: Настройки → Вид. Приложение при этом не закрывается.</p>
+          <div class="two">
+            <div class="swatch night" data-i18n="look.night">Тёмная</div>
+            <div class="swatch day" data-i18n="look.day">Светлая</div>
+          </div>
+        </div>
+        <div class="plain">
+          <article class="block">
+            <h3 data-i18n="set.t">Что настраивается</h3>
+            <p data-i18n="set.d">Смена: разрешения, голос, руль. Оценка: длинные поездки, себестоимость километра, лимит подачи, рейтинг пассажира, ночь, комиссии, автоприём с окном отмены, порог «беречь принятие», бонус акции. Аккаунт: вход, отчёты, удаление данных.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup">
+      <div class="wrap">
+        <p class="kicker" data-i18n="setup.kicker">Настройка</p>
+        <h2 data-i18n="setup.title">Что включить перед первой сменой.</h2>
+        <p class="section-lead" data-i18n="setup.lead">Разрешения — это переключатели. Включение открывает экран Android. Он остаётся на языке телефона, даже если TaxiCom на русском или польском.</p>
+        <div class="steps">
+          <article class="step"><span class="num">1</span><h3 data-i18n="p1.t">Роль устройства</h3><p data-i18n="p1.d">Один телефон — и читает, и решает. Если телефонов несколько, один становится кокпитом, остальные только читают заказы.</p></article>
+          <article class="step"><span class="num">2</span><h3 data-i18n="p2.t">Чтение карточек</h3><p data-i18n="p2.d">Настройки → Разрешения. В списке специальных возможностей Android откройте строку TaxiCom среди скачанных приложений и включите её. TalkBack и увеличение не трогайте.</p></article>
+          <article class="step"><span class="num">3</span><h3 data-i18n="p3.t">Смена не должна гаснуть</h3><p data-i18n="p3.d">Включите уведомления смены, доступ к уведомлениям Bolt/Uber/FREENOW и работу без ограничения батареи. На Samsung и Xiaomi без этого смена останавливается в фоне.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="paywall">
+      <div class="wrap">
+        <p class="kicker" data-i18n="pay.kicker">Paywall</p>
+        <h2 data-i18n="pay.title">Смотреть можно сразу. Смена — в полной версии.</h2>
+        <p class="section-lead" data-i18n="pay.lead">Цены подписки в приложении ещё нет. Ниже то, что открыто без оплаты, и то, что включает полная сборка с taxicom.app.</p>
+        <div class="plans">
+          <article class="plan">
+            <p class="kicker" data-i18n="pay.freek">Без оплаты</p>
+            <h3>0 zł</h3>
+            <ul>
+              <li data-i18n="pay.f1">Пример заказа и оценка звёздами</li>
+              <li data-i18n="pay.f2">Светлая и тёмная тема, язык телефона</li>
+              <li data-i18n="pay.f3">Подсказки по настройке разрешений и руля</li>
+            </ul>
+            <a class="btn btn-ghost" href="#setup" data-i18n="cta.setup">Как настроить</a>
+          </article>
+          <article class="plan plan-paid">
+            <p class="kicker" data-i18n="pay.paidk">Полная смена</p>
+            <h3 data-i18n="pay.paidtitle">TaxiCom</h3>
+            <ul>
+              <li data-i18n="pay.p1">Живые карточки Bolt, Uber и FREENOW</li>
+              <li data-i18n="pay.p2">Руль, голос и тихий игнор в поездке</li>
+              <li data-i18n="pay.p3">Процент принятия, отчёты и несколько телефонов</li>
+            </ul>
+            <a class="btn btn-amber" href="#download" data-i18n="pay.cta">Открыть полную смену</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <p class="kicker">FAQ</p>
+        <h2 data-i18n="faq.title">Частые вопросы водителя</h2>
+        <div class="faq" id="faq-list"></div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap download">
+        <div>
+          <h2 data-i18n="dl.title">Поставить и выйти на смену.</h2>
+          <p class="section-lead" data-i18n="dl.lead">Полная версия читает карточки и ставится с taxicom.app. Версия Lite — для планшета-кокпита: без чтения чужих экранов, заказы приходят с телефона, где стоит полная.</p>
+        </div>
+        <a class="btn btn-primary" href="https://taxicom.app/" data-i18n="cta.download">Скачать TaxiCom</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span class="foot-brand"><img class="foot-mark for-dark" src="brand/mark-dark.svg" alt=""><img class="foot-mark for-light" src="brand/mark-light.svg" alt="">TaxiCom</span>
+      <span data-i18n="foot">Русский, польский и английский. Тема следует за телефоном, пока вы не выберете свою.</span>
+      <button type="button" data-analytics-preference hidden></button>
+    </div>
+  </footer>
+  <script>
+    const I18N = {
+      ru: {
+        "skip": "К содержанию",
+        "nav.features": "Функции", "nav.shift": "Смена", "nav.setup": "Настройка", "nav.pay": "Paywall", "nav.faq": "Вопросы",
+        "theme.label": "Тема",
+        "hero.kicker": "Для водителя Bolt, Uber и FREENOW",
+        "hero.title": "Берите заказы, которые окупаются.",
+        "hero.lead": "TaxiCom за секунду считает поездку: злотые за километр, доход в час и кокпит со смайлом. Слабый заказ виден до того, как вы уберёте руку с руля.",
+        "hero.note": "Неофициальный помощник. TaxiCom не связан с Bolt, Uber и FREENOW и не использует их знаки как свои.",
+        "cta.download": "Скачать TaxiCom", "cta.setup": "Как настроить",
+        "card.title": "Новый заказ Bolt", "card.skip": "Не брать", "card.net": "Ожидаемый доход на руки",
+        "card.perkm": "Доход/км", "card.time": "Доход/ч", "card.score": "Оценка",
+        "card.pickup": "45,7 km до подачи", "card.trip": "6,1 km поездка", "card.accept": "Принять", "card.decline": "Отклонить",
+        "rail.why": "Почему этот пример — не брать",
+        "rail.whybody": "Поездка 6,1 км даёт 2,74 zł/км, но подача 45,7 км и 45 минут съедает смену. Весёлый кокпит — только у заказа, который стоит брать.",
+        "rail.km": "Доход за км поездки", "rail.min": "Доход в час", "rail.stars": "Рекомендация",
+        "feat.kicker": "Что умеет", "feat.title": "Один кокпит на всю смену.",
+        "feat.lead": "Оценка, голос, руль, отчёты и несколько телефонов. Светлая и тёмная тема совпадают с остальными экранами.",
+        "f1.t": "Оценка заказа", "f1.d": "Доход за километр самой поездки и доход в час с учётом подачи. Кокпит: грустный красный — не брать, нейтральный янтарный — можно, весёлый бирюзовый — брать.",
+        "f2.t": "Вердикт без лишнего текста", "f2.d": "Брать, можно или не брать. Имя и рейтинг пассажира остаются как на карточке Bolt, Uber или FREENOW.",
+        "f3.t": "Руль и голос", "f3.d": "Следующий трек — принять, предыдущий — отклонить, воспроизведение повторяет озвучку. Длинное нажатие отменяет автоприём.",
+        "f4.t": "Процент принятия", "f4.d": "Во время поездки слабый заказ тихо игнорируется. Если показатель падает, помощник становится менее придирчивым.",
+        "f5.t": "Отчёты смены", "f5.d": "Доход, прибыль после себестоимости, злотые в час и за километр, разбивка по платформам. Почта и Telegram — после входа.",
+        "f6.t": "Несколько устройств", "f6.d": "Телефон читает заказы, планшет или второй телефон показывает кокпит. Без аккаунта оценка работает на одном устройстве.",
+        "how.kicker": "Смена", "how.title": "Три действия, дальше руль.",
+        "s1.t": "Начать смену", "s1.d": "Кнопка внизу кокпита. Пока она не нажата, карточки не оцениваются.",
+        "s2.t": "Смотреть плашки", "s2.d": "Цена, доход на руки, кокпит со смайлом, злотые за километр и за час, адреса подачи и поездки.",
+        "s3.t": "Ответить с руля", "s3.d": "Те же значки стоят на кнопках «Принять» и «Отклонить», чтобы не вспоминать, какая клавиша что делает.",
+        "w.decline": "Отклонить", "w.repeat": "Повтор озвучки", "w.accept": "Принять",
+        "look.kicker": "Вид", "look.title": "Тема и язык как у телефона.",
+        "look.lead": "Ночной кокпит — тёмный фон и светлый текст. Днём — белые карточки и тёмный текст. Свой выбор: Настройки → Вид. Приложение при этом не закрывается.",
+        "look.night": "Тёмная", "look.day": "Светлая",
+        "set.t": "Что настраивается",
+        "set.d": "Смена: разрешения, голос, руль. Оценка: длинные поездки, себестоимость километра, лимит подачи, рейтинг пассажира, ночь, комиссии, автоприём с окном отмены, порог «беречь принятие», бонус акции. Аккаунт: вход, отчёты, удаление данных.",
+        "setup.kicker": "Настройка", "setup.title": "Что включить перед первой сменой.",
+        "setup.lead": "Разрешения — это переключатели. Включение открывает экран Android. Он остаётся на языке телефона, даже если TaxiCom на русском или польском.",
+        "p1.t": "Роль устройства", "p1.d": "Один телефон — и читает, и решает. Если телефонов несколько, один становится кокпитом, остальные только читают заказы.",
+        "p2.t": "Чтение карточек", "p2.d": "Настройки → Разрешения. В списке специальных возможностей Android откройте строку TaxiCom среди скачанных приложений и включите её. TalkBack и увеличение не трогайте.",
+        "p3.t": "Смена не должна гаснуть", "p3.d": "Включите уведомления смены, доступ к уведомлениям Bolt/Uber/FREENOW и работу без ограничения батареи. На Samsung и Xiaomi без этого смена останавливается в фоне.",
+        "pay.kicker": "Paywall",
+        "pay.title": "Смотреть можно сразу. Смена — в полной версии.",
+        "pay.lead": "Цены подписки в приложении ещё нет. Ниже то, что открыто без оплаты, и то, что включает полная сборка с taxicom.app.",
+        "pay.freek": "Без оплаты",
+        "pay.f1": "Пример заказа и кокпит со смайлом",
+        "pay.f2": "Светлая и тёмная тема, язык телефона",
+        "pay.f3": "Подсказки по настройке разрешений и руля",
+        "pay.paidk": "Полная смена",
+        "pay.paidtitle": "TaxiCom",
+        "pay.p1": "Живые карточки Bolt, Uber и FREENOW",
+        "pay.p2": "Руль, голос и тихий игнор в поездке",
+        "pay.p3": "Процент принятия, отчёты и несколько телефонов",
+        "pay.cta": "Открыть полную смену",
+        "faq.title": "Частые вопросы водителя",
+        "dl.title": "Поставить и выйти на смену.",
+        "dl.lead": "Полная версия читает карточки и ставится с taxicom.app. Версия Lite — для планшета-кокпита: без чтения чужих экранов, заказы приходят с телефона, где стоит полная.",
+        "foot": "Русский, польский и английский. Тема следует за телефоном, пока вы не выберете свою."
+      },
+      pl: {
+        "skip": "Do treści",
+        "nav.features": "Funkcje", "nav.shift": "Zmiana", "nav.setup": "Ustawienia", "nav.pay": "Paywall", "nav.faq": "Pytania",
+        "theme.label": "Motyw",
+        "hero.kicker": "Dla kierowcy Bolt, Uber i FREENOW",
+        "hero.title": "Bierz zlecenia, które się opłacają.",
+        "hero.lead": "TaxiCom w sekundę liczy kurs: złote za kilometr, dochód na godzinę i kokpit z buźką. Słabe zlecenie widać, zanim zdejmiesz rękę z kierownicy.",
+        "hero.note": "Nieoficjalny pomocnik. TaxiCom nie jest powiązany z Bolt, Uber ani FREENOW i nie używa ich znaków jako własnych.",
+        "cta.download": "Pobierz TaxiCom", "cta.setup": "Jak ustawić",
+        "card.title": "Nowe zlecenie Bolt", "card.skip": "Nie bierz", "card.net": "Oczekiwany dochód na rękę",
+        "card.perkm": "Za km", "card.time": "Za h", "card.score": "Ocena",
+        "card.pickup": "45,7 km do odbioru", "card.trip": "6,1 km przejazd", "card.accept": "Akceptuj", "card.decline": "Odrzuć",
+        "rail.why": "Czemu ten przykład to «nie bierz»",
+        "rail.whybody": "Kurs 6,1 km daje 2,74 zł/km, ale dojazd 45,7 km i 45 minut zjada zmianę. Wesoły kokpit jest tylko przy zleceniu, które warto wziąć.",
+        "rail.km": "Dochód za km kursu", "rail.min": "Dochód na godzinę", "rail.stars": "Rekomendacja",
+        "feat.kicker": "Co potrafi", "feat.title": "Jeden kokpit na całą zmianę.",
+        "feat.lead": "Ocena, głos, kierownica, raporty i kilka telefonów. Jasny i ciemny motyw pasują do reszty ekranów.",
+        "f1.t": "Ocena zlecenia", "f1.d": "Dochód za kilometr samego kursu i dochód na godzinę z dojazdem. Kokpit: smutny czerwony — nie bierz, obojętny bursztynowy — można, wesoły turkusowy — bierz.",
+        "f2.t": "Werdykt bez zbędnego tekstu", "f2.d": "Bierz, można albo nie bierz. Imię i ocena pasażera zostają jak na karcie Bolt, Uber lub FREENOW.",
+        "f3.t": "Kierownica i głos", "f3.d": "Następny utwór — akceptuj, poprzedni — odrzuć, odtwarzanie powtarza komunikat. Długie naciśnięcie cofa autoakceptację.",
+        "f4.t": "Wskaźnik akceptacji", "f4.d": "W trakcie kursu słabe zlecenie jest cicho ignorowane. Gdy wskaźnik spada, pomocnik jest mniej wybredny.",
+        "f5.t": "Raport zmiany", "f5.d": "Dochód, zysk po koszcie, złote na godzinę i za kilometr, podział na platformy. Poczta i Telegram — po zalogowaniu.",
+        "f6.t": "Kilka urządzeń", "f6.d": "Telefon czyta zlecenia, tablet albo drugi telefon pokazuje kokpit. Bez konta ocena działa na jednym urządzeniu.",
+        "how.kicker": "Zmiana", "how.title": "Trzy kroki, dalej kierownica.",
+        "s1.t": "Zacznij zmianę", "s1.d": "Przycisk na dole kokpitu. Zanim go naciśniesz, karty nie są oceniane.",
+        "s2.t": "Czytaj płytki", "s2.d": "Cena, dochód na rękę, kokpit z buźką, złote za kilometr i za godzinę, adresy odbioru i przejazdu.",
+        "s3.t": "Odpowiedz z kierownicy", "s3.d": "Te same ikony są na przyciskach Akceptuj i Odrzuć, żeby nie zgadywać klawisza.",
+        "w.decline": "Odrzuć", "w.repeat": "Powtórz komunikat", "w.accept": "Akceptuj",
+        "look.kicker": "Wygląd", "look.title": "Motyw i język jak w telefonie.",
+        "look.lead": "Nocny kokpit — ciemne tło i jasny tekst. W dzień — białe karty i ciemny tekst. Własny wybór: Ustawienia → Wygląd. Aplikacja się przy tym nie zamyka.",
+        "look.night": "Ciemny", "look.day": "Jasny",
+        "set.t": "Co się ustawia",
+        "set.d": "Zmiana: uprawnienia, głos, kierownica. Ocena: długie kursy, koszt kilometra, limit dojazdu, ocena pasażera, noc, prowizje, autoakceptacja z oknem cofnięcia, próg ochrony wskaźnika, bonus akcji. Konto: logowanie, raporty, usunięcie danych.",
+        "setup.kicker": "Ustawienia", "setup.title": "Co włączyć przed pierwszą zmianą.",
+        "setup.lead": "Uprawnienia to przełączniki. Włączenie otwiera ekran Androida. Zostaje on w języku telefonu, nawet gdy TaxiCom jest po polsku.",
+        "p1.t": "Rola urządzenia", "p1.d": "Jeden telefon czyta i decyduje. Przy kilku telefonach jeden jest kokpitem, reszta tylko czyta zlecenia.",
+        "p2.t": "Czytanie kart", "p2.d": "Ustawienia → Uprawnienia. Na liście ułatwień dostępu Androida otwórz wiersz TaxiCom wśród pobranych aplikacji i włącz go. Nie ruszaj TalkBack ani powiększenia.",
+        "p3.t": "Zmiana nie może gasnąć", "p3.d": "Włącz powiadomienie zmiany, dostęp do powiadomień Bolt/Uber/FREENOW i pracę bez ograniczeń baterii. Na Samsungu i Xiaomi bez tego zmiana staje w tle.",
+        "pay.kicker": "Paywall",
+        "pay.title": "Oglądać można od razu. Zmiana jest w pełnej wersji.",
+        "pay.lead": "Ceny subskrypcji w aplikacji jeszcze nie ma. Niżej jest to, co działa bez opłaty, i to, co obejmuje pełna wersja z taxicom.app.",
+        "pay.freek": "Bez opłaty",
+        "pay.f1": "Przykładowe zlecenie i kokpit z buźką",
+        "pay.f2": "Jasny i ciemny motyw, język telefonu",
+        "pay.f3": "Podpowiedzi do uprawnień i kierownicy",
+        "pay.paidk": "Pełna zmiana",
+        "pay.paidtitle": "TaxiCom",
+        "pay.p1": "Żywe karty Bolt, Uber i FREENOW",
+        "pay.p2": "Kierownica, głos i ciche ignorowanie w trakcie kursu",
+        "pay.p3": "Wskaźnik akceptacji, raporty i kilka telefonów",
+        "pay.cta": "Otwórz pełną zmianę",
+        "faq.title": "Częste pytania kierowcy",
+        "dl.title": "Zainstaluj i wyjdź na zmianę.",
+        "dl.lead": "Pełna wersja czyta karty i instaluje się z taxicom.app. Wersja Lite jest na tablet-kokpit: bez czytania cudzych ekranów, zlecenia przychodzą z telefonu z pełną wersją.",
+        "foot": "Polski, rosyjski i angielski. Motyw idzie za telefonem, dopóki nie wybierzesz własnego."
+      },
+      en: {
+        "skip": "Skip to content",
+        "nav.features": "Features", "nav.shift": "Shift", "nav.setup": "Setup", "nav.pay": "Paywall", "nav.faq": "FAQ",
+        "theme.label": "Theme",
+        "hero.kicker": "For Bolt, Uber and FREENOW drivers",
+        "hero.title": "Take the trips that pay.",
+        "hero.lead": "TaxiCom scores a trip in a second: zloty per kilometre, pay per hour, and a cockpit face. A weak offer is obvious before your hand leaves the wheel.",
+        "hero.note": "An unofficial assistant. TaxiCom is not affiliated with Bolt, Uber or FREENOW and does not use their marks as its own.",
+        "cta.download": "Get TaxiCom", "cta.setup": "How to set it up",
+        "card.title": "New Bolt order", "card.skip": "Skip", "card.net": "Expected take-home",
+        "card.perkm": "Per km", "card.time": "Per hour", "card.score": "Score",
+        "card.pickup": "45.7 km to pickup", "card.trip": "6.1 km trip", "card.accept": "Accept", "card.decline": "Decline",
+        "rail.why": "Why this sample says skip",
+        "rail.whybody": "The 6.1 km trip is 2.74 zł/km, but a 45.7 km, 45-minute pickup eats the shift. A happy cockpit is only for an order worth taking.",
+        "rail.km": "Pay per trip kilometre", "rail.min": "Pay per hour", "rail.stars": "Recommendation",
+        "feat.kicker": "What it does", "feat.title": "One cockpit for the whole shift.",
+        "feat.lead": "Scoring, voice, steering-wheel buttons, reports and more than one phone. Light and dark match the rest of the app.",
+        "f1.t": "Order score", "f1.d": "Pay per kilometre of the trip itself, and pay per hour including the pickup. The cockpit is a sad red skip, a flat amber maybe, or a happy teal take.",
+        "f2.t": "A short verdict", "f2.d": "Take, maybe, or skip. The rider’s name and rating stay as they appear on the Bolt, Uber or FREENOW card.",
+        "f3.t": "Wheel and voice", "f3.d": "Next track accepts, previous declines, play repeats the spoken verdict. A long press cancels auto-accept.",
+        "f4.t": "Acceptance rate", "f4.d": "During a trip a weak offer is ignored quietly. If the rate drops, the assistant becomes less picky.",
+        "f5.t": "Shift reports", "f5.d": "Income, profit after cost, zloty per hour and per kilometre, split by platform. Email and Telegram need a sign-in.",
+        "f6.t": "Several devices", "f6.d": "A phone reads offers. A tablet or second phone shows the cockpit. Without an account, scoring still works on one device.",
+        "how.kicker": "Shift", "how.title": "Three steps, then the wheel.",
+        "s1.t": "Start the shift", "s1.d": "The button at the bottom of the cockpit. Until you press it, cards are not scored.",
+        "s2.t": "Read the plates", "s2.d": "Price, take-home, the cockpit face, zloty per kilometre and per hour, pickup and drop-off.",
+        "s3.t": "Answer from the wheel", "s3.d": "The same icons sit on Accept and Decline, so the key is obvious.",
+        "w.decline": "Decline", "w.repeat": "Repeat the voice", "w.accept": "Accept",
+        "look.kicker": "Look", "look.title": "Theme and language follow the phone.",
+        "look.lead": "The night cockpit is a dark field with light text. Daytime is white cards and dark text. Override in Settings → Look. The app stays open.",
+        "look.night": "Dark", "look.day": "Light",
+        "set.t": "What you can set",
+        "set.d": "Shift: permissions, voice, wheel. Scoring: long trips, cost per kilometre, pickup limit, rider rating, night, fees, auto-accept with a cancel window, the protect-acceptance line, promo bonus. Account: sign-in, reports, delete data.",
+        "setup.kicker": "Setup", "setup.title": "What to turn on before the first shift.",
+        "setup.lead": "Permissions are switches. Turning one on opens an Android screen. That screen stays in the phone’s language, even if TaxiCom is in Russian or Polish.",
+        "p1.t": "Device role", "p1.d": "One phone can both read and decide. With several phones, one is the cockpit and the others only read offers.",
+        "p2.t": "Reading cards", "p2.d": "Settings → Permissions. In Android’s accessibility list, open the TaxiCom row under downloaded apps and switch it on. Leave TalkBack and magnification alone.",
+        "p3.t": "Keep the shift alive", "p3.d": "Turn on the shift notification, access to Bolt/Uber/FREENOW notifications, and unrestricted battery. On Samsung and Xiaomi the shift stops in the background without that.",
+        "pay.kicker": "Paywall",
+        "pay.title": "You can look now. The shift is in the full app.",
+        "pay.lead": "There is no subscription price in the app yet. Below is what stays open for free, and what the full build from taxicom.app includes.",
+        "pay.freek": "No charge",
+        "pay.f1": "A sample offer and the cockpit face",
+        "pay.f2": "Light and dark theme, the phone language",
+        "pay.f3": "Setup notes for permissions and the wheel",
+        "pay.paidk": "Full shift",
+        "pay.paidtitle": "TaxiCom",
+        "pay.p1": "Live Bolt, Uber and FREENOW cards",
+        "pay.p2": "Wheel, voice and a quiet ignore during a trip",
+        "pay.p3": "Acceptance rate, reports and several phones",
+        "pay.cta": "Open the full shift",
+        "faq.title": "Questions drivers ask",
+        "dl.title": "Install it and start a shift.",
+        "dl.lead": "The full build reads offer cards and is installed from taxicom.app. Lite is for a cockpit tablet: it does not read other apps’ screens. Offers come from the phone that has the full build.",
+        "foot": "English, Russian and Polish. Theme follows the phone until you pick your own."
+      }
+    };
+
+    const FAQ = {
+      ru: [
+        ["Как начать смену?", "Откройте Кокпит и нажмите «Начать смену». Пока смена не идёт, на экране написано, что заказы не оцениваются."],
+        ["Кнопки руля не срабатывают.", "Настройки → Смена → включите «Кнопки на руле» и начните смену. Следующий трек принимает, предыдущий отклоняет. Если переключатель выключен, кокпит пишет об этом и ведёт в настройки."],
+        ["Какой кнопкой проигнорировать заказ?", "Отдельной кнопки игнора нет. Во время поездки та же клавиша «предыдущий» не отклоняет заказ, а тихо его пропускает, чтобы не портить процент принятия. Воспроизведение только повторяет озвучку."],
+        ["Почему доход за километр не совпал с ожиданием?", "Считается цена поездки, делённая на километры самой поездки. Километры подачи в эту плашку не входят: иначе длинный подъезд занижает ставку."],
+        ["Как считается доход в час?", "Доход на руки делится на время заказа: подача плюс поездка. У примера Bolt 16,70 zł за 55 минут — это 18,20 zł в час. Злотые за километр на соседней плашке считаются только по самой поездке."],
+        ["Что означает смайл на кокпите?", "Это рекомендация по заказу, не рейтинг пассажира. Грустный красный — не брать, ровный янтарный — можно, весёлый бирюзовый — брать. Имя пассажира и его оценка пишутся текстом, как в Bolt, Uber или FREENOW."],
+        ["Тема или язык сменились сами.", "Пока в Настройках → Вид стоит «Система», TaxiCom повторяет телефон. Экран Android, который открывается для разрешения, всегда на языке телефона. Свой язык в приложении не закрывает его."],
+        ["Где включить чтение карточек?", "Настройки → Разрешения → переключатель чтения карточек. В списке Android найдите TaxiCom в скачанных приложениях и включите только эту строку. Вернитесь стрелкой назад."],
+        ["Нужен ли аккаунт?", "Нет, чтобы оценивать заказы на одном телефоне. Аккаунт нужен, чтобы связать несколько устройств и отправить отчёт на почту или в Telegram. Удаление аккаунта стирает устройства и отчёты."],
+        ["Чем полная версия отличается от Lite?", "Полная читает карточки Bolt, Uber и FREENOW и ставится с taxicom.app. Lite не читает чужие экраны: это экран кокпита, куда заказы приходят с телефона с полной версией."]
+      ],
+      pl: [
+        ["Jak zacząć zmianę?", "Otwórz Kokpit i naciśnij «Zacznij zmianę». Zanim zmiana trwa, karty nie są oceniane."],
+        ["Przyciski kierownicy nie działają.", "Ustawienia → Zmiana → włącz przyciski kierownicy i zacznij zmianę. Następny utwór akceptuje, poprzedni odrzuca. Gdy przełącznik jest wyłączony, kokpit o tym pisze i prowadzi do ustawień."],
+        ["Którym przyciskiem zignorować zlecenie?", "Osobnego przycisku ignorowania nie ma. W trakcie kursu ten sam «poprzedni» nie odrzuca zlecenia, tylko cicho je pomija, żeby nie psuć wskaźnika akceptacji. Odtwarzanie tylko powtarza komunikat."],
+        ["Czemu złote za kilometr są inne, niż liczyłem?", "To cena kursu podzielona przez kilometry samego kursu. Kilometry dojazdu do tej płytki nie wchodzą."],
+        ["Jak liczony jest dochód na godzinę?", "Dochód na rękę dzielony przez czas zlecenia: dojazd plus kurs. W przykładzie Bolt 16,70 zł za 55 minut to 18,20 zł na godzinę. Złote za kilometr na sąsiedniej płytce liczą sam kurs."],
+        ["Co znaczy buźka na kokpicie?", "To rekomendacja zlecenia, nie ocena pasażera. Smutna czerwona — nie bierz, równa bursztynowa — można, wesoła turkusowa — bierz. Imię i ocena pasażera zostają tekstem, jak w Bolt, Uber lub FREENOW."],
+        ["Motyw albo język zmieniły się same.", "Dopóki w Ustawienia → Wygląd jest «System», TaxiCom powtarza telefon. Ekran Androida od uprawnienia zawsze jest w języku telefonu. Własny język aplikacji jej nie zamyka."],
+        ["Gdzie włączyć czytanie kart?", "Ustawienia → Uprawnienia → przełącznik czytania kart. Na liście Androida znajdź TaxiCom wśród pobranych aplikacji i włącz tylko ten wiersz. Wróć strzałką."],
+        ["Czy konto jest potrzebne?", "Nie, żeby oceniać zlecenia na jednym telefonie. Konto łączy kilka urządzeń i wysyła raport mailem albo na Telegram. Usunięcie konta kasuje urządzenia i raporty."],
+        ["Czym pełna wersja różni się od Lite?", "Pełna czyta karty Bolt, Uber i FREENOW i instaluje się z taxicom.app. Lite nie czyta cudzych ekranów: to kokpit, do którego zlecenia przychodzą z telefonu z pełną wersją."]
+      ],
+      en: [
+        ["How do I start a shift?", "Open Cockpit and press Start shift. Until the shift is on, offers are not scored."],
+        ["The steering-wheel buttons do nothing.", "Settings → On shift → turn on steering-wheel buttons and start the shift. Next track accepts, previous declines. If the switch is off, the cockpit says so and opens Settings."],
+        ["Which button ignores an offer?", "There is no separate ignore key. During a trip the same previous key does not decline the offer. It skips it quietly so the acceptance rate is not hit. Play only repeats the spoken verdict."],
+        ["Why is the per-kilometre figure different from what I expected?", "It is the trip price divided by the trip kilometres. Pickup kilometres are not in that plate, or a long pickup would make a fair trip look cheap."],
+        ["How is pay per hour calculated?", "Take-home divided by the order time: pickup plus trip. The Bolt sample is 16.70 zł over 55 minutes, which is 18.20 zł per hour. Zloty per kilometre on the other plate uses the trip only."],
+        ["What does the cockpit face mean?", "It grades the order, not the rider. A sad red face means skip, a flat amber face means maybe, a happy teal face means take. The rider’s name and rating stay as text, the way Bolt, Uber or FREENOW show them."],
+        ["Theme or language changed on its own.", "While Settings → Look is on System, TaxiCom follows the phone. The Android permission screen always uses the phone language. Choosing a language inside the app does not close it."],
+        ["Where do I turn on card reading?", "Settings → Permissions → the card-reading switch. In Android’s list, find TaxiCom under downloaded apps and turn on only that row. Use the back arrow to return."],
+        ["Do I need an account?", "No, to score offers on one phone. An account links several devices and sends the report by email or Telegram. Deleting the account erases devices and reports."],
+        ["How is the full app different from Lite?", "The full app reads Bolt, Uber and FREENOW cards and is installed from taxicom.app. Lite does not read other apps’ screens. It is a cockpit that receives offers from the phone running the full app."]
+      ]
+    };
+
+    const root = document.documentElement;
+    const themeBtn = document.getElementById("theme");
+
+    function systemDark() {
+      return matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+    function applyTheme(mode) {
+      const dark = mode === "dark" || (mode !== "light" && systemDark());
+      root.dataset.theme = dark ? "dark" : "light";
+      root.dataset.themeMode = mode;
+      themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+      document.querySelector('meta[name="theme-color"]').content = dark ? "#0B0E14" : "#F4F6F8";
+      localStorage.setItem("taxicom-theme", mode);
+    }
+    function cycleTheme() {
+      applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
+    }
+
+    function applyLang(lang) {
+      const pack = I18N[lang] || I18N.ru;
+      document.querySelectorAll("[data-i18n]").forEach((node) => {
+        const key = node.getAttribute("data-i18n");
+        if (pack[key]) node.textContent = pack[key];
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach((node) => {
+        const key = node.getAttribute("data-i18n-aria");
+        if (pack[key]) node.setAttribute("aria-label", pack[key]);
+      });
+      document.querySelectorAll("[data-lang]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", btn.dataset.lang === lang ? "true" : "false");
+      });
+      root.lang = lang;
+      const titles = {
+        ru: "TaxiCom — второй пилот для Bolt, Uber и FREENOW",
+        pl: "TaxiCom — drugi pilot dla Bolt, Uber i FREENOW",
+        en: "TaxiCom — a second pilot for Bolt, Uber and FREENOW"
+      };
+      document.title = titles[lang] || titles.ru;
+      const list = document.getElementById("faq-list");
+      list.replaceChildren();
+      (FAQ[lang] || FAQ.ru).forEach(([q, a]) => {
+        const item = document.createElement("details");
+        const summary = document.createElement("summary");
+        const answer = document.createElement("p");
+        summary.textContent = q;
+        answer.textContent = a;
+        item.append(summary, answer);
+        list.append(item);
+      });
+      localStorage.setItem("taxicom-lang", lang);
+    }
+
+    const savedLang = localStorage.getItem("taxicom-lang");
+    const browserLang = (navigator.language || "ru").slice(0, 2);
+    applyLang(savedLang || (I18N[browserLang] ? browserLang : "ru"));
+    applyTheme(localStorage.getItem("taxicom-theme") || "system");
+    themeBtn.addEventListener("click", cycleTheme);
+    document.querySelectorAll("[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    });
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      if ((root.dataset.themeMode || "system") === "system") applyTheme("system");
+    });
+  </script>
+  <script src="./site-analytics.js" data-host="taxicom.app" data-measurement-id="G-KWGGESPSEP" defer></script>
+</body>
+</html>
