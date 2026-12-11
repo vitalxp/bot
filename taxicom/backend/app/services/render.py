@@ -38,7 +38,7 @@ def render_email(r: DailyReport, locale: str = "pl") -> tuple[str, str, str]:
     """Returns (subject, html, plain_text)."""
     t = LABELS.get(locale, LABELS["en"])
     cur = _cur(r)
-    subject = f"Taxi Commandos · {t['title']} {r.date}: {_fmt(r.net_accepted)} {cur}"
+    subject = f"TaxiCom · {t['title']} {r.date}: {_fmt(r.net_accepted)} {cur}"
     if not r.offers_total:
         return subject, f"<p>{t['empty']}</p>", t["empty"]
 
@@ -70,7 +70,7 @@ def render_email(r: DailyReport, locale: str = "pl") -> tuple[str, str, str]:
 
     html = f"""<!doctype html><html><body style="margin:0;background:{BG};font-family:Inter,Roboto,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;padding:24px">
-<tr><td style="color:{BRAND};font-weight:800;letter-spacing:.5px">TAXI COMMANDOS</td></tr>
+<tr><td style="color:{BRAND};font-weight:800;letter-spacing:.5px">TaxiCom</td></tr>
 <tr><td style="color:{TEXT};font-size:14px;padding-top:4px">{t['title']} · {r.date}</td></tr>
 <tr><td style="padding-top:16px;color:{MUTED};font-size:13px">{t['income']}{est}</td></tr>
 <tr><td style="color:{TEXT};font-size:40px;font-weight:800">{_fmt(r.net_accepted)} {cur}</td></tr>

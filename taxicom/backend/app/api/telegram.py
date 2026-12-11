@@ -21,15 +21,15 @@ from .reports import local_today
 router = APIRouter(prefix="/v1/telegram", tags=["telegram"])
 
 REPLIES = {
-    "linked": {"pl": "✅ Konto Taxi Commandos połączone. Raporty będą przychodzić tutaj.",
-               "ru": "✅ Аккаунт Taxi Commandos привязан. Отчёты будут приходить сюда.",
-               "en": "✅ Taxi Commandos account linked. Reports will arrive here."},
+    "linked": {"pl": "✅ Konto TaxiCom połączone. Raporty będą przychodzić tutaj.",
+               "ru": "✅ Аккаунт TaxiCom привязан. Отчёты будут приходить сюда.",
+               "en": "✅ TaxiCom account linked. Reports will arrive here."},
     "bad_code": {"pl": "Kod nieważny lub wygasł. Wygeneruj nowy w aplikacji: Ustawienia → Raporty → Telegram.",
                  "ru": "Код недействителен или истёк. Создайте новый в приложении: Настройки → Отчёты → Telegram.",
                  "en": "Code is invalid or expired. Create a new one in the app: Settings → Reports → Telegram."},
-    "not_linked": {"pl": "Najpierw połącz konto w aplikacji Taxi Commandos.",
-                   "ru": "Сначала привяжите аккаунт в приложении Taxi Commandos.",
-                   "en": "Link your account in the Taxi Commandos app first."},
+    "not_linked": {"pl": "Najpierw połącz konto w aplikacji TaxiCom.",
+                   "ru": "Сначала привяжите аккаунт в приложении TaxiCom.",
+                   "en": "Link your account in the TaxiCom app first."},
     "unlinked": {"pl": "Konto odłączone.", "ru": "Аккаунт отвязан.", "en": "Account unlinked."},
     "help": {"pl": "/report yesterday — wczoraj\n/report today — dziś\n/report week — tydzień\n/unlink — odłącz",
              "ru": "/report yesterday — вчера\n/report today — сегодня\n/report week — неделя\n/unlink — отвязать",

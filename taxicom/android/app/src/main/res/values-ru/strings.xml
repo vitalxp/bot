@@ -6,6 +6,7 @@
     <string name="nav_reports">Отчёты</string>
     <string name="nav_devices">Устройства</string>
     <string name="nav_settings">Настройки</string>
+    <string name="nav_bar_hint">Нижняя панель переключает кокпит, отчёты, устройства и настройки.</string>
 
     <string name="onb_welcome_title">Второй пилот для Bolt, Uber и FREENOW</string>
     <string name="onb_welcome_1">Каждый заказ оценивается меньше чем за секунду: за км и за час, с подачей и дорогой обратно.</string>
@@ -21,12 +22,14 @@
     <string name="onb_finish">Открыть кокпит</string>
     <string name="next">Далее</string>
     <string name="back">Назад</string>
+    <string name="onb_back_welcome">Назад к началу</string>
+    <string name="onb_back_role">Назад к роли устройства</string>
     <string name="skip_for_now">Пока пропустить</string>
     <string name="grant">Разрешить</string>
     <string name="granted">Разрешено</string>
 
     <string name="perm_accessibility_title">Чтение карточек заказов</string>
-    <string name="perm_accessibility_body">Taxi Commandos использует службу специальных возможностей, чтобы читать текст карточек заказов в Bolt, Uber и FREENOW (цена, подача, поездка, адреса) и — только если вы включите автоприём — нажимать «Принять» за вас. Другие приложения не читаются. Текст карточек остаётся на телефоне; для отчётов синхронизируются только числа.</string>
+    <string name="perm_accessibility_body">TaxiCom использует службу специальных возможностей, чтобы читать текст карточек заказов в Bolt, Uber и FREENOW (цена, подача, поездка, адреса) и — только если вы включите автоприём — нажимать «Принять» за вас. Другие приложения не читаются. Текст карточек остаётся на телефоне; для отчётов синхронизируются только числа.</string>
     <string name="perm_notifications_title">Мгновенно замечать заказы</string>
     <string name="perm_notifications_body">Доступ к уведомлениям позволяет среагировать на «новый заказ» примерно на секунду раньше карточки. Смотрим только уведомления приложений для водителей.</string>
     <string name="perm_overlay_title">Вердикт поверх приложения</string>
@@ -35,6 +38,31 @@
     <string name="perm_post_notifications_body">Нужно, чтобы помощник работал всю смену и показывал алерты по проценту принятия.</string>
     <string name="perm_battery_title">Чтобы энергосбережение не выключало</string>
     <string name="perm_battery_body">Samsung и Xiaomi останавливают фоновые приложения. Разрешите работу без ограничений батареи.</string>
+    <string name="perm_guide_title">Что сделать дальше</string>
+    <string name="perm_guide_notifications">Дальше откроется экран только TaxiCom. Включите доступ к уведомлениям, остальные пункты не трогайте и вернитесь сюда.</string>
+    <string name="perm_guide_accessibility">Это не экран TaxiCom, а список специальных возможностей Android.\n1. Вверху, в блоке скачанных приложений, нажмите строку с иконкой TaxiCom. Название: «%1$s». Если телефон на другом языке, иконка всё равно первая.\n2. На следующем экране включите переключатель. TalkBack, увеличение и параметры экрана не трогайте.</string>
+    <string name="perm_guide_overlay">Разрешите показ поверх других приложений — вердикт появится на карточке заказа. Подтвердите только TaxiCom.</string>
+    <string name="perm_guide_battery">Подтвердите работу без ограничений батареи, чтобы смена не останавливалась в фоне. Если Android покажет список, выберите только TaxiCom.</string>
+    <string name="perm_guide_return">Этот экран Android остаётся на языке телефона. Стрелка слева вверху возвращает сюда. Другие строки не меняйте.</string>
+    <string name="perm_accessibility_short">Читает карточки Bolt, Uber и FREENOW.</string>
+    <string name="perm_notifications_short">Замечает новый заказ примерно на секунду раньше карточки.</string>
+    <string name="perm_overlay_short">Показывает вердикт поверх карточки заказа.</string>
+    <string name="perm_battery_short">Не даёт телефону выключить смену в фоне.</string>
+    <string name="perm_post_notifications_short">Держит уведомление, пока идёт смена.</string>
+    <string name="perm_open_settings">Открыть настройки</string>
+    <string name="perm_not_now">Не сейчас</string>
+    <string name="set_screen_hint">У каждого блока есть пояснение. Нижняя панель возвращает в кокпит, отчёты и устройства.</string>
+    <string name="set_group_shift">Смена</string>
+    <string name="set_group_score">Оценка</string>
+    <string name="set_group_look">Вид</string>
+    <string name="set_group_account">Аккаунт</string>
+    <string name="set_permissions">Разрешения</string>
+    <string name="set_permissions_hint">Включите или выключите разрешение. Экран Android останется на языке телефона.</string>
+    <string name="set_scoring_hint">Насколько строго оценивать: длинные поездки, себестоимость км, лимит подачи и минимальный рейтинг.</string>
+    <string name="set_night_hint">Ночью жёстче рейтинг и мягче порог по потоку заказов.</string>
+    <string name="set_acceptance_hint">Ниже этого процента принятия помощник становится менее придирчивым, чтобы показатель восстановился.</string>
+    <string name="set_voice_hint">Озвучка вердикта и кнопки руля: следующая — принять, предыдущая — отклонить.</string>
+    <string name="set_reports_hint">Сводка за день на почту или в Telegram. Сначала войдите в аккаунт.</string>
     <string name="perm_lite_note">Это версия для Google Play: чтение карточек и автоприём есть в полной версии с taxicom.app.</string>
 
     <string name="role_both">Телефон с приложениями + решения</string>
@@ -58,6 +86,7 @@
     <string name="auth_switch_to_login">Уже есть аккаунт? Войти</string>
     <string name="auth_offline">Продолжить без аккаунта</string>
     <string name="auth_offline_hint">Оценка работает офлайн. Войдите позже, чтобы связать устройства и получать отчёты на e-mail и в Telegram.</string>
+    <string name="auth_nav_hint">После входа или «Продолжить без аккаунта» внизу появится меню: кокпит, отчёты, устройства, настройки.</string>
     <string name="auth_error_credentials">Неверный e-mail или пароль</string>
     <string name="auth_error_taken">Этот e-mail уже зарегистрирован</string>
     <string name="auth_error_network">Нет связи с taxicom.app. Повторите.</string>
@@ -69,10 +98,26 @@
     <string name="waiting_title">Ждём заказы</string>
     <string name="waiting_body">%1$.0f заказов/ч рядом · берём от %2$s</string>
     <string name="waiting_off">Начните смену, чтобы оценивать заказы Bolt, Uber и FREENOW.</string>
+    <string name="cockpit_hint">Кнопка внизу начинает смену. Полоска под ней переключает остальные экраны.</string>
     <string name="try_sample">Показать пример заказа</string>
-    <string name="verdict_take">БРАТЬ</string>
-    <string name="verdict_maybe">НА УСМОТРЕНИЕ</string>
-    <string name="verdict_skip">МИМО</string>
+    <string name="verdict_take">Брать</string>
+    <string name="verdict_maybe">Можно</string>
+    <string name="verdict_skip">Не брать</string>
+    <string name="offer_from">Новый заказ %1$s</string>
+    <string name="expected_net">Ожидаемый доход на руки</string>
+    <string name="metric_per_km">Доход/км</string>
+    <string name="metric_per_hour">Доход/ч</string>
+    <string name="metric_score">Оценка</string>
+    <string name="score_stars">Оценка %1$d из 5</string>
+    <string name="metric_vs">К обычным</string>
+    <string name="metric_vs_bad">Хуже</string>
+    <string name="metric_vs_good">Лучше</string>
+    <string name="metric_minutes">%1$d мин</string>
+    <string name="metric_worse">на %1$d%%</string>
+    <string name="metric_better">на %1$d%%</string>
+    <string name="metric_same">как обычно</string>
+    <string name="km_to_pickup">%1$s до подачи</string>
+    <string name="km_trip">%1$s поездка</string>
     <string name="action_accept">Принять</string>
     <string name="action_decline">Отклонить</string>
     <string name="action_ignore">Игнор</string>
@@ -99,6 +144,11 @@
     <string name="outcome_expired">Истёк</string>
     <string name="outcome_pending">Сейчас</string>
     <string name="wheel_hint">Руль: ⏭ принять · ⏮ отклонить · ⏯ повтор</string>
+    <string name="wheel_accept">Принять</string>
+    <string name="wheel_decline">Отклонить</string>
+    <string name="wheel_repeat">Повтор</string>
+    <string name="wheel_off">Кнопки на руле выключены.</string>
+    <string name="wheel_open_settings">Открыть настройки</string>
 
     <string name="reason_below_cost">Ниже себестоимости</string>
     <string name="reason_out_of_range_far">Вне радиуса, долгая подача</string>
@@ -132,6 +182,7 @@
     <string name="sent">Отправлено</string>
     <string name="send_needs_account">Войдите, чтобы отправлять отчёты</string>
     <string name="report_empty">За этот период заказов нет</string>
+    <string name="reports_hint">Сегодня, вчера или 7 дней. Отправка отчёта — после входа в аккаунт.</string>
     <string name="insight_best_hour">Лучший час %1$s: %2$s/ч</string>
     <string name="insight_missed">Пропущено %1$d выгодных заказов, пока были свободны (≈ %2$s)</string>
     <string name="insight_ignored">%1$d заказов во время поездок тихо проигнорированы — принятие не пострадало</string>
@@ -148,6 +199,7 @@
     <string name="set_long_trip_km">Длинная поездка от</string>
     <string name="set_cost_km">Себестоимость км</string>
     <string name="set_alpha">Вес: км ↔ время</string>
+    <string name="set_alpha_hint">0 — важнее километры, 1 — важнее время. 0.5 — поровну.</string>
     <string name="set_max_pickup">Макс. подача</string>
     <string name="set_min_rating">Мин. рейтинг пассажира</string>
     <string name="set_cash">Наличные</string>
@@ -158,7 +210,9 @@
     <string name="set_night_hours">Ночные часы</string>
     <string name="set_night_rating">Мин. рейтинг ночью</string>
     <string name="set_night_pmax">Потолок требовательности ночью</string>
+    <string name="set_night_pmax_hint">Насколько легко ночью всё ещё сказать «брать». Ниже — строже.</string>
     <string name="set_fees">Платформы и комиссии</string>
+    <string name="set_fees_hint">Комиссии, которые вычитаются из цены на карточке. В Польше Uber уже показывает сумму после своей комиссии.</string>
     <string name="set_uber_price_is_net">Uber показывает «на руки» (после своей комиссии)</string>
     <string name="set_uber_price_is_net_hint">Польша: вкл. На карточке уже снято ~27 % Uber. Выключайте, только если Uber снова начнёт показывать сумму до комиссии.</string>
     <string name="set_uber_fee">Комиссия Uber (если карточка «грязными»)</string>
@@ -166,9 +220,11 @@
     <string name="set_freenow_fee">Комиссия FREENOW</string>
     <string name="set_fleet_fee">Комиссия партнёра-флота</string>
     <string name="set_decisions">Решения</string>
+    <string name="set_decisions_hint">Автопринятие только явно выгодных заказов и только после короткого окна, чтобы успеть отменить.</string>
     <string name="set_mode_auto">Автоприём</string>
     <string name="set_mode_auto_hint">Принимает только явно выгодные заказы, с окном отмены. Никогда во время поездки.</string>
     <string name="set_auto_ratio">Автоприём от</string>
+    <string name="set_auto_ratio_hint">Во сколько раз заказ должен быть лучше обычного, чтобы приняться сам.</string>
     <string name="set_veto">Окно отмены</string>
     <string name="set_max_consecutive">Автоприёмов подряд</string>
     <string name="set_acceptance">Процент принятия</string>
@@ -176,6 +232,22 @@
     <string name="set_bonus">Бонус+</string>
     <string name="set_bonus_per_trip">Бонус за поездку</string>
     <string name="set_bonus_hint">Активный квест или серия: к коротким заказам добавляется обещанный бонус.</string>
+    <string name="set_appearance">Оформление</string>
+    <string name="set_appearance_hint">Язык, тема и акцент. Тема и язык берутся из телефона, пока здесь не выбраны свои.</string>
+    <string name="set_language">Язык</string>
+    <string name="set_language_hint">По умолчанию — язык телефона (английский, русский или польский).</string>
+    <string name="lang_system">Система</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ru">Русский</string>
+    <string name="lang_pl">Polski</string>
+    <string name="set_theme_mode">Тема</string>
+    <string name="theme_system">Система</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="set_theme_accent">Акцент</string>
+    <string name="accent_teal">Бирюза</string>
+    <string name="accent_amber">Янтарь</string>
+    <string name="accent_contrast">Контраст</string>
     <string name="set_voice">Голос и руль</string>
     <string name="set_tts">Озвучивать заказы</string>
     <string name="set_brief_night">Короткие фразы ночью</string>
@@ -186,6 +258,7 @@
     <string name="set_link_telegram">Привязать Telegram</string>
     <string name="set_telegram_linked">Telegram привязан</string>
     <string name="set_account">Аккаунт</string>
+    <string name="set_account_hint">Войдите, чтобы синхронизировать отчёты. Удаление аккаунта стирает устройства и отчёты на taxicom.app.</string>
     <string name="set_sign_out">Выйти</string>
     <string name="set_sign_in">Войти</string>
     <string name="set_delete_account">Удалить аккаунт и данные</string>
@@ -202,6 +275,6 @@
     <string name="notif_shift_title">На смене</string>
     <string name="notif_shift_text">Оцениваем заказы · кнопки руля активны</string>
     <string name="alert_acceptance">%1$s: принятие %2$s — ниже %3$s</string>
-    <string name="accessibility_label">Taxi Commandos — чтение заказов</string>
+    <string name="accessibility_label">TaxiCom — чтение заказов</string>
     <string name="accessibility_description">Читает предложения заказов в Bolt, Uber и FREENOW для оценки и нажимает «Принять» только при включённом автоприёме. Другие приложения не читаются.</string>
 </resources>

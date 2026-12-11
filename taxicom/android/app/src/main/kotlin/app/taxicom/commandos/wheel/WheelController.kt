@@ -86,7 +86,7 @@ class WheelController(
             )
             setMetadata(
                 MediaMetadataCompat.Builder()
-                    .putString(MediaMetadataCompat.METADATA_KEY_TITLE, "Taxi Commandos")
+                    .putString(MediaMetadataCompat.METADATA_KEY_TITLE, context.getString(app.taxicom.commandos.R.string.app_name))
                     .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "On shift")
                     .build(),
             )

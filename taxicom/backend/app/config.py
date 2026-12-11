@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: str = ""
-    mail_from: str = "Taxi Commandos <reports@taxicom.app>"
+    mail_from: str = "TaxiCom <reports@taxicom.app>"
 
     telegram_bot_token: str = ""
     telegram_bot_username: str = "taxicom_bot"

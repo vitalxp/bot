@@ -36,7 +36,7 @@ class TaxiCommandosService : LifecycleService() {
             combine(graph.pipeline.live, graph.pipeline.shift) { live, shift -> live to shift }.collectLatest { (live, _) ->
                 if (live == null) {
                     nm().notify(NOTIF_SHIFT, notif(getString(R.string.notif_shift_title), getString(R.string.notif_shift_text)))
-                    graph.wheel.updateNowPlaying("Taxi Commandos", "On shift")
+                    graph.wheel.updateNowPlaying(getString(R.string.app_name), getString(R.string.notif_shift_title))
                 } else {
                     val v = when (live.score.verdict) {
                         Verdict.TAKE -> getString(R.string.verdict_take)

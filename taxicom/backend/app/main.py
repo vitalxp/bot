@@ -23,7 +23,7 @@ async def lifespan(_: FastAPI):
         task.cancel()
 
 
-app = FastAPI(title="Taxi Commandos API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="TaxiCom API", version="0.1.0", lifespan=lifespan)
 
 for r in (auth_router, me_router, devices_router, ws_router, offers_router, reports_router, telegram_router):
     app.include_router(r)

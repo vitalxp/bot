@@ -68,7 +68,7 @@ def test_report_html_and_csv(client):
     t = register(client)
     seed(client, t)
     html = client.get("/v1/reports/daily.html", params={"date": "2026-10-27"}, headers=auth(t)).text
-    assert "TAXI COMMANDOS" in html and "77" in html
+    assert "TaxiCom" in html and "77" in html
     csv = client.get("/v1/reports/export", params={"from": "2026-10-27", "to": "2026-10-27"}, headers=auth(t)).text
     assert csv.count("\n") == 8
 

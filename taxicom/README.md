@@ -220,14 +220,16 @@ TAXICOM_SCHEDULER=0 .venv/bin/uvicorn app.main:app --reload --port 8000
 
 ### Android
 
-JDK 17+, Android SDK 35/36.
+Установите JDK 17, Android SDK Platform 36 и Build Tools 35.0.0.
+Укажите путь к SDK через `ANDROID_HOME` или `sdk.dir` в локальном `android/local.properties`.
 
 ```bash
 cd taxicom/android
-echo "sdk.dir=$ANDROID_HOME" > local.properties
 ./gradlew :core-parser:test :core-scoring:test
 ./gradlew :app:assembleFullDebug :app:assembleLiteDebug
 ```
+
+Запускайте `gradlew.bat` в Windows.
 
 Debug API в эмуляторе: `http://10.0.2.2:8000` (хост-машина).
 

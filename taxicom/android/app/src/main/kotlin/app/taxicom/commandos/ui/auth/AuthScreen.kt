@@ -1,5 +1,6 @@
 package app.taxicom.commandos.ui.auth
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -30,7 +32,10 @@ import app.taxicom.commandos.ui.components.AmbientBackground
 import app.taxicom.commandos.ui.components.BrandMark
 import app.taxicom.commandos.ui.components.PrimaryButton
 import app.taxicom.commandos.ui.components.SecondaryButton
-import app.taxicom.commandos.ui.theme.Amber
+import app.taxicom.commandos.ui.layout.imeOverlapPadding
+import app.taxicom.commandos.ui.layout.readableWidth
+import app.taxicom.commandos.ui.layout.safeScreenPadding
+import app.taxicom.commandos.ui.theme.brand
 import app.taxicom.core.model.DeviceRole
 import kotlinx.coroutines.launch
 
@@ -52,13 +57,24 @@ fun AuthScreen(
 
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
         AmbientBackground(Modifier.fillMaxSize())
-        Column(Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState())) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Column(
+                Modifier
+                    .readableWidth()
+                    .safeScreenPadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 12.dp)
+                    .imeOverlapPadding(),
+            ) {
             BrandMark()
             Spacer(Modifier.height(24.dp))
             Text(
                 stringResource(if (register) R.string.auth_title_register else R.string.auth_title_login),
                 style = MaterialTheme.typography.displayMedium,
+                color = MaterialTheme.colorScheme.onBackground,
             )
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.auth_nav_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(20.dp))
             if (register) {
                 Field(stringResource(R.string.auth_name), name, { name = it })
@@ -103,7 +119,7 @@ fun AuthScreen(
             TextButton(onClick = { register = !register; error = null }) {
                 Text(
                     stringResource(if (register) R.string.auth_switch_to_login else R.string.auth_switch_to_register),
-                    color = Amber,
+                    color = MaterialTheme.colorScheme.brand,
                 )
             }
             Spacer(Modifier.height(12.dp))
@@ -111,6 +127,7 @@ fun AuthScreen(
             Spacer(Modifier.height(8.dp))
             SecondaryButton(stringResource(R.string.auth_offline)) {
                 scope.launch { onOffline(); onDone() }
+            }
             }
         }
     }

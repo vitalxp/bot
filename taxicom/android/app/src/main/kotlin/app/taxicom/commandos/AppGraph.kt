@@ -63,5 +63,8 @@ class TaxiCommandosApp : android.app.Application() {
     override fun onCreate() {
         super.onCreate()
         graph = AppGraph(this)
+        kotlinx.coroutines.runBlocking {
+            LocaleHelper.apply(graph.prefs.prefs.first().language)
+        }
     }
 }

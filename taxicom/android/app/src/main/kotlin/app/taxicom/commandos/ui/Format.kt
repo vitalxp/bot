@@ -7,7 +7,7 @@ import kotlin.math.roundToInt
 
 fun money(amount: Double, currency: String = "PLN"): String {
     val n = if (amount >= 100) amount.roundToInt().toString()
-    else String.format(Locale.ROOT, "%.2f", amount).trimEnd('0').trimEnd('.')
+    else String.format(Locale.getDefault(), "%.2f", amount)
     return when (currency) {
         "PLN" -> "$n zł"
         "EUR" -> "€$n"

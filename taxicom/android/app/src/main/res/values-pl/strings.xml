@@ -6,6 +6,7 @@
     <string name="nav_reports">Raporty</string>
     <string name="nav_devices">Urządzenia</string>
     <string name="nav_settings">Ustawienia</string>
+    <string name="nav_bar_hint">Dolny pasek przełącza kokpit, raporty, urządzenia i ustawienia.</string>
 
     <string name="onb_welcome_title">Drugi pilot dla Bolt, Uber i FREENOW</string>
     <string name="onb_welcome_1">Każda oferta oceniona w mniej niż sekundę: za km i za godzinę, z dojazdem i powrotem.</string>
@@ -21,12 +22,14 @@
     <string name="onb_finish">Otwórz kokpit</string>
     <string name="next">Dalej</string>
     <string name="back">Wstecz</string>
+    <string name="onb_back_welcome">Wróć na początek</string>
+    <string name="onb_back_role">Wróć do roli urządzenia</string>
     <string name="skip_for_now">Pomiń na razie</string>
     <string name="grant">Zezwól</string>
     <string name="granted">Zezwolono</string>
 
     <string name="perm_accessibility_title">Czytanie kart zleceń</string>
-    <string name="perm_accessibility_body">Taxi Commandos używa usługi ułatwień dostępu, aby czytać tekst ofert w Bolt, Uber i FREENOW (cena, dojazd, kurs, adresy) i — tylko gdy włączysz autoakceptację — klikać „Akceptuj” za Ciebie. Inne aplikacje nie są czytane. Tekst kart zostaje w telefonie; do raportów synchronizowane są tylko liczby.</string>
+    <string name="perm_accessibility_body">TaxiCom używa usługi ułatwień dostępu, aby czytać tekst ofert w Bolt, Uber i FREENOW (cena, dojazd, kurs, adresy) i — tylko gdy włączysz autoakceptację — klikać „Akceptuj” za Ciebie. Inne aplikacje nie są czytane. Tekst kart zostaje w telefonie; do raportów synchronizowane są tylko liczby.</string>
     <string name="perm_notifications_title">Natychmiastowe wykrywanie ofert</string>
     <string name="perm_notifications_body">Dostęp do powiadomień pozwala zareagować na „nowe zlecenie” ok. 1 s przed kartą. Patrzymy tylko na powiadomienia aplikacji kierowców.</string>
     <string name="perm_overlay_title">Werdykt na wierzchu</string>
@@ -35,6 +38,31 @@
     <string name="perm_post_notifications_body">Potrzebne, by asystent działał całą zmianę i pokazywał alerty wskaźnika akceptacji.</string>
     <string name="perm_battery_title">Żeby oszczędzanie baterii nie wyłączało</string>
     <string name="perm_battery_body">Samsung i Xiaomi zatrzymują aplikacje w tle. Zezwól na nieograniczone użycie baterii.</string>
+    <string name="perm_guide_title">Co zrobić dalej</string>
+    <string name="perm_guide_notifications">Dalej otworzy się ekran tylko TaxiCom. Włącz dostęp do powiadomień, pozostałych pozycji nie zmieniaj i wróć tutaj.</string>
+    <string name="perm_guide_accessibility">To nie jest ekran TaxiCom, tylko lista ułatwień dostępu Androida.\n1. U góry, w pobranych aplikacjach, stuknij wiersz z ikoną TaxiCom. Nazwa: „%1$s”. Przy innym języku telefonu ikona i tak jest pierwsza.\n2. Na następnym ekranie włącz przełącznik. TalkBack, powiększenie i ustawienia ekranu zostaw wyłączone.</string>
+    <string name="perm_guide_overlay">Zezwól na wyświetlanie nad innymi aplikacjami — werdykt pojawi się na karcie zlecenia. Potwierdź tylko TaxiCom.</string>
+    <string name="perm_guide_battery">Potwierdź pracę bez ograniczeń baterii, żeby zmiana nie była zatrzymywana w tle. Jeśli Android pokaże listę, wybierz tylko TaxiCom.</string>
+    <string name="perm_guide_return">Ten ekran Androida zostaje w języku telefonu. Strzałka u góry po lewej wraca tutaj. Innych pozycji nie zmieniaj.</string>
+    <string name="perm_accessibility_short">Czyta karty Bolt, Uber i FREENOW.</string>
+    <string name="perm_notifications_short">Łapie nowe zlecenie około sekundę przed kartą.</string>
+    <string name="perm_overlay_short">Pokazuje werdykt na karcie zlecenia.</string>
+    <string name="perm_battery_short">Nie pozwala telefonowi wyłączyć zmiany w tle.</string>
+    <string name="perm_post_notifications_short">Trzyma powiadomienie przez całą zmianę.</string>
+    <string name="perm_open_settings">Otwórz ustawienia</string>
+    <string name="perm_not_now">Nie teraz</string>
+    <string name="set_screen_hint">Każda sekcja ma krótkie wyjaśnienie. Dolny pasek wraca do kokpitu, raportów i urządzeń.</string>
+    <string name="set_group_shift">Zmiana</string>
+    <string name="set_group_score">Ocena</string>
+    <string name="set_group_look">Wygląd</string>
+    <string name="set_group_account">Konto</string>
+    <string name="set_permissions">Uprawnienia</string>
+    <string name="set_permissions_hint">Włącz lub wyłącz uprawnienie. Ekran Androida zostaje w języku telefonu.</string>
+    <string name="set_scoring_hint">Jak ostro oceniać: długie kursy, koszt km, limit dojazdu i minimalna ocena.</string>
+    <string name="set_night_hint">W nocy ostrzejsza ocena i łagodniejszy próg przy małym strumieniu zleceń.</string>
+    <string name="set_acceptance_hint">Poniżej tego wskaźnika akceptacji asystent jest mniej wybredny, żeby wskaźnik mógł wrócić.</string>
+    <string name="set_voice_hint">Odczyt werdyktu i przyciski kierownicy: następny — przyjmij, poprzedni — odrzuć.</string>
+    <string name="set_reports_hint">Podsumowanie dnia e-mailem lub w Telegramie. Najpierw się zaloguj.</string>
     <string name="perm_lite_note">To wersja z Google Play: czytanie kart i autoakceptacja są w pełnej wersji z taxicom.app.</string>
 
     <string name="role_both">Telefon z aplikacjami + decyzje</string>
@@ -58,6 +86,7 @@
     <string name="auth_switch_to_login">Masz konto? Zaloguj się</string>
     <string name="auth_offline">Kontynuuj bez konta</string>
     <string name="auth_offline_hint">Ocena działa offline. Zaloguj się później, by łączyć urządzenia i dostawać raporty e-mailem i w Telegramie.</string>
+    <string name="auth_nav_hint">Po logowaniu albo „Kontynuuj bez konta” na dole pojawi się menu: kokpit, raporty, urządzenia, ustawienia.</string>
     <string name="auth_error_credentials">Błędny e-mail lub hasło</string>
     <string name="auth_error_taken">Ten e-mail jest już zarejestrowany</string>
     <string name="auth_error_network">Brak połączenia z taxicom.app. Spróbuj ponownie.</string>
@@ -69,10 +98,26 @@
     <string name="waiting_title">Czekamy na oferty</string>
     <string name="waiting_body">%1$.0f ofert/h w okolicy · bierzemy od %2$s</string>
     <string name="waiting_off">Rozpocznij zmianę, aby oceniać oferty Bolt, Uber i FREENOW.</string>
+    <string name="cockpit_hint">Przycisk na dole zaczyna zmianę. Pasek pod nim przełącza pozostałe ekrany.</string>
     <string name="try_sample">Pokaż przykładową ofertę</string>
-    <string name="verdict_take">BIERZ</string>
-    <string name="verdict_maybe">DO DECYZJI</string>
-    <string name="verdict_skip">POMIŃ</string>
+    <string name="verdict_take">Bierz</string>
+    <string name="verdict_maybe">Można</string>
+    <string name="verdict_skip">Nie bierz</string>
+    <string name="offer_from">Nowe zlecenie %1$s</string>
+    <string name="expected_net">Oczekiwany dochód na rękę</string>
+    <string name="metric_per_km">Za km</string>
+    <string name="metric_per_hour">Za h</string>
+    <string name="metric_score">Ocena</string>
+    <string name="score_stars">Ocena %1$d z 5</string>
+    <string name="metric_vs">Do zwykłych</string>
+    <string name="metric_vs_bad">Gorzej</string>
+    <string name="metric_vs_good">Lepiej</string>
+    <string name="metric_minutes">%1$d min</string>
+    <string name="metric_worse">o %1$d%%</string>
+    <string name="metric_better">o %1$d%%</string>
+    <string name="metric_same">jak zwykle</string>
+    <string name="km_to_pickup">%1$s do odbioru</string>
+    <string name="km_trip">%1$s przejazd</string>
     <string name="action_accept">Akceptuj</string>
     <string name="action_decline">Odrzuć</string>
     <string name="action_ignore">Ignoruj</string>
@@ -99,6 +144,11 @@
     <string name="outcome_expired">Wygasła</string>
     <string name="outcome_pending">Teraz</string>
     <string name="wheel_hint">Kierownica: ⏭ akceptuj · ⏮ odrzuć · ⏯ powtórz</string>
+    <string name="wheel_accept">Akceptuj</string>
+    <string name="wheel_decline">Odrzuć</string>
+    <string name="wheel_repeat">Powtórz</string>
+    <string name="wheel_off">Przyciski na kierownicy są wyłączone.</string>
+    <string name="wheel_open_settings">Otwórz ustawienia</string>
 
     <string name="reason_below_cost">Poniżej kosztu auta</string>
     <string name="reason_out_of_range_far">Poza zasięgiem, długi dojazd</string>
@@ -132,6 +182,7 @@
     <string name="sent">Wysłano</string>
     <string name="send_needs_account">Zaloguj się, by wysyłać raporty</string>
     <string name="report_empty">Brak ofert w tym okresie</string>
+    <string name="reports_hint">Dziś, wczoraj albo 7 dni. Wysłanie raportu wymaga konta.</string>
     <string name="insight_best_hour">Najlepsza godzina %1$s: %2$s/h</string>
     <string name="insight_missed">Pominięto %1$d opłacalnych ofert, gdy byłeś wolny (≈ %2$s)</string>
     <string name="insight_ignored">%1$d ofert w trakcie kursów zignorowano — akceptacja nienaruszona</string>
@@ -148,6 +199,7 @@
     <string name="set_long_trip_km">Długi kurs od</string>
     <string name="set_cost_km">Koszt auta za km</string>
     <string name="set_alpha">Waga: km ↔ czas</string>
+    <string name="set_alpha_hint">0 — ważniejsze kilometry, 1 — ważniejszy czas. 0,5 — po równo.</string>
     <string name="set_max_pickup">Maks. dojazd</string>
     <string name="set_min_rating">Min. ocena pasażera</string>
     <string name="set_cash">Gotówka</string>
@@ -158,7 +210,9 @@
     <string name="set_night_hours">Godziny nocne</string>
     <string name="set_night_rating">Min. ocena w nocy</string>
     <string name="set_night_pmax">Limit wybredności w nocy</string>
+    <string name="set_night_pmax_hint">Jak łatwo w nocy zlecenie nadal może być „bierz”. Niżej — ostrzej.</string>
     <string name="set_fees">Platformy i prowizje</string>
+    <string name="set_fees_hint">Prowizje odejmowane od ceny na karcie. W Polsce Uber pokazuje już kwotę po swojej prowizji.</string>
     <string name="set_uber_price_is_net">Uber pokazuje netto (po swojej prowizji)</string>
     <string name="set_uber_price_is_net_hint">Polska: włączone. Na karcie jest już po ~27 % Ubera. Wyłącz tylko jeśli Uber znów pokaże kwotę przed prowizją.</string>
     <string name="set_uber_fee">Prowizja Uber (gdy karta jest brutto)</string>
@@ -166,9 +220,11 @@
     <string name="set_freenow_fee">Prowizja FREENOW</string>
     <string name="set_fleet_fee">Prowizja partnera floty</string>
     <string name="set_decisions">Decyzje</string>
+    <string name="set_decisions_hint">Autoakceptacja tylko wyraźnie dobrych zleceń i dopiero po krótkim oknie na anulowanie.</string>
     <string name="set_mode_auto">Autoakceptacja</string>
     <string name="set_mode_auto_hint">Przyjmuje tylko wyraźnie dobre oferty, z oknem weta. Nigdy w trakcie kursu.</string>
     <string name="set_auto_ratio">Autoakceptacja od</string>
+    <string name="set_auto_ratio_hint">Ile razy zlecenie musi być lepsze od typowego, żeby przyjęło się samo.</string>
     <string name="set_veto">Okno weta</string>
     <string name="set_max_consecutive">Maks. auto z rzędu</string>
     <string name="set_acceptance">Wskaźnik akceptacji</string>
@@ -176,6 +232,22 @@
     <string name="set_bonus">Bonus+</string>
     <string name="set_bonus_per_trip">Bonus za kurs</string>
     <string name="set_bonus_hint">Aktywny quest lub seria: do krótkich zleceń dolicza się obiecany bonus.</string>
+    <string name="set_appearance">Wygląd</string>
+    <string name="set_appearance_hint">Język, motyw i akcent. Motyw i język są z telefonu, dopóki nie wybierzesz swoich.</string>
+    <string name="set_language">Język</string>
+    <string name="set_language_hint">Domyślnie język telefonu (angielski, rosyjski lub polski).</string>
+    <string name="lang_system">System</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ru">Русский</string>
+    <string name="lang_pl">Polski</string>
+    <string name="set_theme_mode">Motyw</string>
+    <string name="theme_system">System</string>
+    <string name="theme_dark">Ciemny</string>
+    <string name="theme_light">Jasny</string>
+    <string name="set_theme_accent">Akcent</string>
+    <string name="accent_teal">Turkus</string>
+    <string name="accent_amber">Bursztyn</string>
+    <string name="accent_contrast">Wysoki kontrast</string>
     <string name="set_voice">Głos i kierownica</string>
     <string name="set_tts">Czytaj oferty na głos</string>
     <string name="set_brief_night">Krótkie komunikaty w nocy</string>
@@ -186,6 +258,7 @@
     <string name="set_link_telegram">Połącz Telegram</string>
     <string name="set_telegram_linked">Telegram połączony</string>
     <string name="set_account">Konto</string>
+    <string name="set_account_hint">Zaloguj się, żeby synchronizować raporty. Usunięcie konta kasuje urządzenia i raporty na taxicom.app.</string>
     <string name="set_sign_out">Wyloguj</string>
     <string name="set_sign_in">Zaloguj</string>
     <string name="set_delete_account">Usuń konto i dane</string>
@@ -202,6 +275,6 @@
     <string name="notif_shift_title">Na zmianie</string>
     <string name="notif_shift_text">Oceniamy oferty · przyciski kierownicy aktywne</string>
     <string name="alert_acceptance">%1$s: akceptacja %2$s — poniżej %3$s</string>
-    <string name="accessibility_label">Taxi Commandos — czytnik zleceń</string>
+    <string name="accessibility_label">TaxiCom — czytnik zleceń</string>
     <string name="accessibility_description">Czyta oferty zleceń w Bolt, Uber i FREENOW, aby je ocenić, i klika „Akceptuj” tylko przy włączonej autoakceptacji. Inne aplikacje nie są czytane.</string>
 </resources>

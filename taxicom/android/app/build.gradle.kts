@@ -60,7 +60,8 @@ android {
     }
 
     androidResources {
-        generateLocaleConfig = true
+        // Manual res/xml/locales_config.xml lists en / ru / pl for per-app language.
+        generateLocaleConfig = false
     }
 
     packaging {
@@ -82,6 +83,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
