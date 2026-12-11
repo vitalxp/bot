@@ -49,6 +49,16 @@ jobs:
             taxicom/android/app/build/outputs/apk/full/debug/app-full-debug.apk
             taxicom/android/app/build/outputs/apk/lite/debug/app-lite-debug.apk
           if-no-files-found: error
+      - name: Build Full release APK
+        if: github.event_name != 'pull_request'
+        run: ./gradlew --no-daemon :app:assembleFullRelease
+      - name: Upload Full APK for signing
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: taxicom-full-unsigned
+          path: taxicom/android/app/build/outputs/apk/full/release/app-full-release-unsigned.apk
+          if-no-files-found: error
 
   backend:
     name: Backend tests
