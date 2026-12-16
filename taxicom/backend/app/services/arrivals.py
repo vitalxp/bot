@@ -5,6 +5,7 @@ import ssl
 from collections.abc import Callable, Iterable
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
+from pathlib import Path
 
 import httpx
 from sqlalchemy import JSON, DateTime, String, delete, select
@@ -73,7 +74,12 @@ def read_board(
 def refresh_sources(now: datetime) -> set[str]:
     today = now.astimezone(WARSAW).date()
     refreshed = set()
-    with httpx.Client(timeout=10, follow_redirects=True, verify=ssl.create_default_context()) as client:
+    # Gdynia omits its issuing intermediate. Require a trusted root and verify the hostname.
+    gdynia_tls = ssl.create_default_context()
+    gdynia_tls.verify_flags &= ~getattr(ssl, "VERIFY_X509_PARTIAL_CHAIN", 0)
+    gdynia_tls.load_verify_locations(Path(__file__).with_name("certum-ov-tls-g2-r39.pem"))
+    mounts = {"https://www.port.gdynia.pl": httpx.HTTPTransport(verify=gdynia_tls)}
+    with httpx.Client(timeout=10, follow_redirects=True, mounts=mounts) as client:
         loaders = {
             "airport": lambda: airport_board(client.get(AIRPORT).raise_for_status().text, now),
             "gdynia_cruise": lambda: cruise_board(client.get(GDYNIA).raise_for_status().text, "GDYNIA", GDYNIA),
