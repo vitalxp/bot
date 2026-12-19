@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: taxicom-api
+    runtime: python
+    region: frankfurt
+    plan: free
+    branch: cursor/taxicom-app-8637
+    rootDir: taxicom/backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    domains:
+      - api.taxicom.app
+    envVars:
+      - key: PYTHON_VERSION
+        value: '3.12.10'

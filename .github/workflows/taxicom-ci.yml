@@ -1,0 +1,84 @@
+name: TaxiCom CI
+
+on:
+  push:
+    paths:
+      - 'taxicom/**'
+      - '.github/workflows/taxicom-ci.yml'
+  pull_request:
+    paths:
+      - 'taxicom/**'
+      - '.github/workflows/taxicom-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android tests and APKs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: taxicom/android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            taxicom/android/**/*.gradle.kts
+            taxicom/android/gradle.properties
+            taxicom/android/gradle/libs.versions.toml
+            taxicom/android/gradle/wrapper/gradle-wrapper.properties
+      - name: Run Kotlin tests and build debug APKs
+        run: >-
+          ./gradlew --no-daemon
+          :core-parser:test :core-scoring:test
+          :app:assembleFullDebug :app:assembleLiteDebug
+      - name: Upload Full and Lite APKs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: taxicom-debug-apks
+          path: |
+            taxicom/android/app/build/outputs/apk/full/debug/app-full-debug.apk
+            taxicom/android/app/build/outputs/apk/lite/debug/app-lite-debug.apk
+          if-no-files-found: error
+      - name: Build Full release APK
+        if: github.event_name != 'pull_request'
+        run: ./gradlew --no-daemon :app:assembleFullRelease
+      - name: Upload Full APK for signing
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: taxicom-full-unsigned
+          path: taxicom/android/app/build/outputs/apk/full/release/app-full-release-unsigned.apk
+          if-no-files-found: error
+
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: taxicom/backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            taxicom/backend/requirements.txt
+            taxicom/backend/requirements-dev.txt
+      - name: Install backend dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run pytest
+        run: python -m pytest
