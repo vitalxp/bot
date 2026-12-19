@@ -36,7 +36,9 @@ def _keys():
     return private, private.public_key()
 
 
-def issue_access_token(user_id: str, device_id: str | None) -> tuple[str, int]:
+def issue_access_token(
+    user_id: str, device_id: str | None, session_version: str | None = None,
+) -> tuple[str, int]:
     s = get_settings()
     now = datetime.now(timezone.utc)
     claims = {
@@ -46,6 +48,7 @@ def issue_access_token(user_id: str, device_id: str | None) -> tuple[str, int]:
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(seconds=s.access_ttl_seconds)).timestamp()),
         "jti": uuid.uuid4().hex,
+        "sv": session_version,
     }
     private, _ = _keys()
     return jwt.encode(claims, private, algorithm="ES256"), s.access_ttl_seconds

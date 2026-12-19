@@ -4,8 +4,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from .api.account_web import router as account_web_router
+from .api.account_portal import router as account_portal_router
 from .api.arrivals import router as arrivals_router
 from .api.auth import me_router, router as auth_router
+from .api.billing import router as billing_router
 from .api.devices import router as devices_router, ws_router
 from .api.reports import offers_router, reports_router
 from .api.telegram import router as telegram_router
@@ -30,7 +33,8 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="TaxiCom API", version="0.1.0", lifespan=lifespan)
 
-for r in (auth_router, me_router, devices_router, ws_router, offers_router, reports_router, telegram_router, arrivals_router):
+for r in (auth_router, me_router, account_web_router, billing_router, devices_router, ws_router,
+          offers_router, reports_router, telegram_router, arrivals_router, account_portal_router):
     app.include_router(r)
 
 

@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import AwareDatetime
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -26,6 +27,10 @@ class Settings(BaseSettings):
     telegram_webhook_secret: str = ""
 
     link_code_ttl_minutes: int = 15
+    stripe_test_secret_key: str = ""
+    stripe_test_price_id: str = ""
+    stripe_test_webhook_secret: str = ""
+    closed_test_ends_at: AwareDatetime | None = None
 
 
 @lru_cache

@@ -1,7 +1,9 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from typing import Annotated
+
+from pydantic import AfterValidator, BaseModel, EmailStr, Field, field_validator
 
 Platform = Literal["BOLT", "UBER", "FREENOW"]
 Role = Literal["CAPTURE", "COCKPIT", "BOTH", "VIEWER"]
@@ -18,21 +20,22 @@ class DeviceIn(BaseModel):
     app_version: str | None = None
 
 
+def strong_password(value: str) -> str:
+    if not any(char.isalpha() for char in value) or all(char.isalpha() for char in value):
+        raise ValueError("password must mix letters with digits or symbols")
+    return value
+
+
+Password = Annotated[str, Field(min_length=10, max_length=128), AfterValidator(strong_password)]
+
+
 class RegisterIn(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=10, max_length=128)
+    password: Password
     display_name: str | None = Field(default=None, max_length=120)
     timezone: str = "Europe/Warsaw"
     locale: str = "pl"
     device: DeviceIn
-
-    @field_validator("password")
-    @classmethod
-    def strong_enough(cls, v: str) -> str:
-        if not any(c.isalpha() for c in v) or all(c.isalpha() for c in v):
-            raise ValueError("password must mix letters with digits or symbols")
-        return v
-
 
 class LoginIn(BaseModel):
     email: EmailStr
@@ -42,6 +45,18 @@ class LoginIn(BaseModel):
 
 class RefreshIn(BaseModel):
     refresh_token: str
+
+
+class EmailIn(BaseModel):
+    email: EmailStr
+
+
+class EmailTokenIn(BaseModel):
+    token: str = Field(pattern=r"^[A-Za-z0-9_-]{64}$")
+
+
+class ResetPasswordIn(EmailTokenIn):
+    password: Password
 
 
 class TokenOut(BaseModel):
@@ -63,6 +78,7 @@ class UserOut(BaseModel):
     report_telegram_enabled: bool
     report_extra_email: str | None
     telegram_linked: bool
+    email_verified: bool = False
 
 
 class UserPatch(BaseModel):

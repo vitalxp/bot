@@ -6,7 +6,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from .db import get_db
-from .models import User
+from .models import AccountSecurity, User
 from .security import decode_access_token
 
 _bearer = HTTPBearer(auto_error=False)
@@ -25,6 +25,9 @@ def principal_from_token(db: Session, token: str) -> Principal:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid_token")
     user = db.get(User, claims["sub"])
     if user is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid_token")
+    security = db.get(AccountSecurity, user.id)
+    if claims.get("sv") != (security.session_version if security else None):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid_token")
     return Principal(user=user, device_id=claims.get("did"))
 
