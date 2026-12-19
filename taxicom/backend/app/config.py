@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import AwareDatetime
+from pydantic import AwareDatetime, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     mail_from: str = "TaxiCom <reports@taxicom.app>"
+    resend_api_key: SecretStr = SecretStr("")
 
     telegram_bot_token: str = ""
     telegram_bot_username: str = "taxicom_bot"

@@ -15,11 +15,33 @@ class DeliveryResult:
         self.detail = detail
 
 
+def email_configured() -> bool:
+    settings = get_settings()
+    return bool(settings.resend_api_key.get_secret_value() or settings.smtp_host)
+
+
 def send_email(to: str, subject: str, html: str, text: str) -> DeliveryResult:
     s = get_settings()
+    resend_key = s.resend_api_key.get_secret_value()
+    if resend_key:
+        try:
+            response = httpx.post(
+                "https://api.resend.com/emails",
+                headers={"Authorization": f"Bearer {resend_key}"},
+                json={"from": s.mail_from, "to": [to], "subject": subject, "html": html, "text": text},
+                timeout=12,
+            )
+            response.raise_for_status()
+            return DeliveryResult("SENT")
+        except httpx.HTTPStatusError as error:
+            status = error.response.status_code
+            log.warning("Resend rejected an e-mail with HTTP %s", status)
+            return DeliveryResult("FAILED", f"resend_http_{status}")
+        except httpx.RequestError:
+            log.warning("Resend e-mail request failed")
+            return DeliveryResult("FAILED", "resend_unreachable")
     if not s.smtp_host:
-        log.info("SMTP not configured, skipping e-mail to %s: %s", to, subject)
-        return DeliveryResult("SKIPPED", "smtp_not_configured")
+        return DeliveryResult("SKIPPED", "email_not_configured")
     msg = EmailMessage()
     msg["From"] = s.mail_from
     msg["To"] = to

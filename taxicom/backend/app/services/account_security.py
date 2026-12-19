@@ -10,7 +10,7 @@ from ..config import get_settings
 from ..db import SessionLocal
 from ..models import AccountSecurity, EmailChallenge, RefreshToken, User, utcnow
 from ..security import hash_password, hash_refresh, new_refresh_secret
-from .notify import send_email
+from .notify import email_configured, send_email
 
 
 def as_utc(value: datetime) -> datetime:
@@ -23,7 +23,7 @@ def lock_user(db: Session, user_id: str) -> User | None:
 
 def request_email(email: str, purpose: str) -> None:
     settings = get_settings()
-    if not settings.smtp_host:
+    if not email_configured():
         return
     with SessionLocal() as db:
         user = db.scalar(select(User).where(User.email == email.lower()).with_for_update())

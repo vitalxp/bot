@@ -5,10 +5,12 @@ import time
 from types import SimpleNamespace
 
 import stripe
+import httpx
+from pydantic import SecretStr
 
 from app.config import get_settings
 from app.models import utcnow
-from app.services import account_security, billing
+from app.services import account_security, billing, notify
 from conftest import auth, login, register
 
 
@@ -28,6 +30,27 @@ def _token(message):
 
 def _verify(client, message):
     return client.post("/v1/auth/verify-email", json={"token": _token(message)})
+
+
+def test_email_confirmation_uses_https_delivery_without_smtp(client, monkeypatch):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "smtp_host", "")
+    monkeypatch.setattr(settings, "resend_api_key", SecretStr("test-email-api-key"))
+    delivered = []
+
+    def send(url, *, headers, json, timeout):
+        assert url == "https://api.resend.com/emails"
+        assert headers["Authorization"] == "Bearer test-email-api-key"
+        assert json["from"] == settings.mail_from
+        assert json["to"] == ["driver@example.com"]
+        delivered.append(json)
+        return httpx.Response(200, request=httpx.Request("POST", url), json={"id": "test-email"})
+
+    monkeypatch.setattr(notify.httpx, "post", send)
+    phone = register(client)
+    token = delivered[0]["text"].rsplit("#", 1)[1]
+    assert client.post("/v1/auth/verify-email", json={"token": token}).status_code == 204
+    assert client.get("/v1/me", headers=auth(phone)).json()["email_verified"]
 
 
 def test_closed_test_shift_access_requires_verified_account_and_future_cutoff(client, monkeypatch):
