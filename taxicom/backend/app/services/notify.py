@@ -20,14 +20,17 @@ def email_configured() -> bool:
     return bool(settings.resend_api_key.get_secret_value() or settings.smtp_host)
 
 
-def send_email(to: str, subject: str, html: str, text: str) -> DeliveryResult:
+def send_email(to: str, subject: str, html: str, text: str, *, idempotency_key: str | None = None) -> DeliveryResult:
     s = get_settings()
     resend_key = s.resend_api_key.get_secret_value()
     if resend_key:
+        headers = {"Authorization": f"Bearer {resend_key}"}
+        if idempotency_key:
+            headers["Idempotency-Key"] = idempotency_key
         try:
             response = httpx.post(
                 "https://api.resend.com/emails",
-                headers={"Authorization": f"Bearer {resend_key}"},
+                headers=headers,
                 json={"from": s.mail_from, "to": [to], "subject": subject, "html": html, "text": text},
                 timeout=12,
             )

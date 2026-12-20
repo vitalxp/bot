@@ -15,6 +15,7 @@ from .api.telegram import router as telegram_router
 from .db import Base, engine
 from .scheduler import scheduler_loop
 from .services.arrivals import arrivals_loop
+from .services.releases import release_loop
 
 
 @asynccontextmanager
@@ -22,7 +23,11 @@ async def lifespan(_: FastAPI):
     Base.metadata.create_all(engine)
     tasks = []
     if os.getenv("TAXICOM_SCHEDULER", "1") == "1":
-        tasks = [asyncio.create_task(scheduler_loop()), asyncio.create_task(arrivals_loop())]
+        tasks = [
+            asyncio.create_task(scheduler_loop()),
+            asyncio.create_task(arrivals_loop()),
+            asyncio.create_task(release_loop()),
+        ]
     try:
         yield
     finally:
