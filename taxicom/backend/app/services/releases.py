@@ -45,6 +45,21 @@ def live_version(data: dict) -> tuple[int, str] | None:
     return code, (f"{match[0]} ({code})" if match else f"№{code}")
 
 
+def error_reason(response) -> str:
+    """Only log public error codes, never the API response or credentials."""
+    if response is None:
+        return "NO_RESPONSE"
+    try:
+        error = response.json()["error"]
+        reasons = [item.get("reason") for item in error.get("details", [])] + [error.get("status")]
+        for reason in reasons:
+            if isinstance(reason, str) and re.fullmatch(r"[A-Z_]{2,64}", reason):
+                return reason
+    except (AttributeError, TypeError, ValueError, KeyError):
+        pass
+    return "UNKNOWN"
+
+
 def read_play() -> dict:
     import google.auth
     from google.auth.transport.requests import AuthorizedSession
@@ -103,7 +118,9 @@ def check_release() -> None:
     if not os.getenv("GOOGLE_APPLICATION_CREDENTIALS") or not get_settings().resend_api_key.get_secret_value():
         log.warning("Alpha announcements inactive: missing Google credentials or Resend configuration")
         return
-    announce(read_play(), int(time()))
+    data = read_play()
+    log.info("Play reporting returned %s tracks", len(data.get("tracks", [])))
+    announce(data, int(time()))
 
 
 async def release_loop() -> None:
@@ -113,6 +130,7 @@ async def release_loop() -> None:
         try:
             await asyncio.to_thread(check_release)
         except Exception as exc:
-            status = getattr(getattr(exc, "response", None), "status_code", None)
-            log.warning("Cannot check Alpha releases: %s HTTP %s", type(exc).__name__, status)
+            response = getattr(exc, "response", None)
+            log.warning("Cannot check Alpha releases: %s HTTP %s %s", type(exc).__name__,
+                        getattr(response, "status_code", None), error_reason(response))
         await asyncio.sleep(600)

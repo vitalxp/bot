@@ -74,3 +74,14 @@ def test_resend_idempotency_header(client, monkeypatch):
     assert r.announce(report(), 2)
     assert post.call_args.kwargs["headers"]["Idempotency-Key"] == "taxicom-alpha-24"
     assert post.call_args.kwargs["json"]["to"] == ["test-fixture@googlegroups.com"]
+
+
+def test_google_diagnostics_exclude_message():
+    response = Mock()
+    response.json.return_value = {"error": {"status": "PERMISSION_DENIED", "message": "private",
+                                            "details": [{"reason": "SERVICE_DISABLED"}]}}
+    assert r.error_reason(response) == "SERVICE_DISABLED"
+    response.json.return_value = {"error": {"message": "private"}}
+    assert r.error_reason(response) == "UNKNOWN"
+    response.json.side_effect = ValueError()
+    assert r.error_reason(response) == "UNKNOWN"
